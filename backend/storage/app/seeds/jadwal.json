@@ -1,0 +1,35 @@
+{
+    "next_id": 3,
+    "records": [
+        {
+            "id_jadwal": 1,
+            "id_penghuni": 1,
+            "id_tugas": 1,
+            "created_by": 1,
+            "tanggal_piket": "2026-12-05",
+            "status_pengerjaan": "belum_dikerjakan",
+            "bukti_foto": null,
+            "submitted_at": null,
+            "verified_at": null,
+            "verified_by": null,
+            "catatan_verifikasi": null,
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        },
+        {
+            "id_jadwal": 2,
+            "id_penghuni": 2,
+            "id_tugas": 2,
+            "created_by": 1,
+            "tanggal_piket": "2026-11-24",
+            "status_pengerjaan": "sedang_dikerjakan",
+            "bukti_foto": null,
+            "submitted_at": null,
+            "verified_at": null,
+            "verified_by": null,
+            "catatan_verifikasi": null,
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        }
+    ]
+}

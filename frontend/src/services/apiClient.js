@@ -1,0 +1,114 @@
+import axios from 'axios'
+
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL?.trim() || '/api',
+  withCredentials: true,
+  headers: { Accept: 'application/json' },
+  xsrfCookieName: 'XSRF-TOKEN',
+  xsrfHeaderName: 'X-XSRF-TOKEN',
+  timeout: 10000,
+})
+
+const writeMethods = new Set(['post', 'put', 'patch', 'delete'])
+const sessionEvents = new EventTarget()
+let csrfReady = false
+let csrfRequest
+let sessionRecovery
+
+export class ApiError extends Error {
+  constructor(status, message, fields = {}) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.fields = fields
+  }
+}
+
+export function onSessionExpired(listener) {
+  sessionEvents.addEventListener('expired', listener)
+  return () => sessionEvents.removeEventListener('expired', listener)
+}
+
+function prepareCsrf() {
+  if (!csrfRequest) {
+    csrfRequest = apiClient.get('/csrf-token', { skipSessionRecovery: true })
+      .then(() => { csrfReady = true })
+      .finally(() => { csrfRequest = undefined })
+  }
+
+  return csrfRequest
+}
+
+function recoverSession() {
+  if (!sessionRecovery) {
+    csrfReady = false
+    sessionRecovery = prepareCsrf()
+      .then(() => apiClient.get('/me', { skipSessionRecovery: true }))
+      .catch(() => {
+        // Interceptor tetap menangani 401. Aksi tulis menunggu keputusan pengguna.
+      })
+      .finally(() => { sessionRecovery = undefined })
+  }
+
+  return sessionRecovery
+}
+
+apiClient.interceptors.request.use(async (config) => {
+  if (writeMethods.has(config.method) && !csrfReady) {
+    await prepareCsrf()
+  }
+
+  return config
+})
+
+apiClient.interceptors.response.use((response) => {
+  if (response.config.responseType === 'blob') {
+    if (!/^image\/(jpeg|png)(;|$)/i.test(response.headers['content-type'] ?? '')) {
+      throw new ApiError(response.status, 'Format respons foto tidak valid.')
+    }
+
+    return response.data
+  }
+
+  if (!response.data || !Object.hasOwn(response.data, 'data')) {
+    throw new ApiError(response.status, 'Format respons API tidak valid.')
+  }
+
+  return response.data.data
+}, async (error) => {
+  if (axios.isCancel(error) || error instanceof ApiError) {
+    throw error
+  }
+
+  const status = error.response?.status ?? null
+  let body = error.response?.data
+  if (error.config?.responseType === 'blob' && typeof body?.text === 'function') {
+    try {
+      body = JSON.parse(await body.text())
+    } catch {
+      body = null
+    }
+  }
+
+  if (status === 401 && error.config?.notifySessionExpired !== false) {
+    sessionEvents.dispatchEvent(new Event('expired'))
+  }
+  if (status === 419 && !error.config?.skipSessionRecovery) {
+    await recoverSession()
+    throw new ApiError(419, 'Token keamanan telah kedaluwarsa. Silakan kirim ulang jika sesi masih aktif.')
+  }
+
+  const defaults = {
+    401: 'Sesi tidak aktif. Silakan masuk.',
+    403: 'Anda tidak memiliki hak akses.',
+    409: 'Data berbenturan dengan kondisi saat ini.',
+    419: 'Token keamanan tidak valid.',
+    422: 'Periksa kembali data yang diisi.',
+  }
+  const fallback = status ? defaults[status] ?? 'Permintaan gagal diproses.' : 'Tidak dapat terhubung ke server.'
+  const message = typeof body?.message === 'string' ? body.message : fallback
+
+  throw new ApiError(status, message, status === 422 ? body?.errors : undefined)
+})
+
+export default apiClient
