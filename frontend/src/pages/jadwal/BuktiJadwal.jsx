@@ -1,48 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import ApiFeedback from '../../components/common/ApiFeedback.jsx'
-import ApiPreview from '../../components/common/ApiPreview.jsx'
+import BuktiPrivat from '../../components/common/BuktiPrivat.jsx'
 import { statusLabels } from '../../components/common/jadwalColumns.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Input from '../../components/ui/Input.jsx'
-import { jadwalService } from '../../services/jadwalService.js'
 import { formatTanggal } from '../../utils/formatTanggal.js'
 
-function FotoBukti({ blob, onReady }) {
-  const imageRef = useRef(null)
-  const [invalid, setInvalid] = useState(false)
-
-  useEffect(() => {
-    const image = imageRef.current
-    const url = globalThis.URL.createObjectURL(blob)
-    image.src = url
-    return () => {
-      image.removeAttribute('src')
-      globalThis.URL.revokeObjectURL(url)
-    }
-  }, [blob])
-
-  return (
-    <>
-      <img
-        ref={imageRef}
-        alt="Foto bukti piket"
-        hidden={invalid}
-        className="max-h-[45dvh] w-full rounded-lg border border-zinc-200 bg-zinc-50 object-contain"
-        onLoad={() => onReady(true)}
-        onError={() => {
-          setInvalid(true)
-          onReady(false)
-        }}
-      />
-      {invalid && <p role="alert" className="text-sm text-zinc-700">Foto bukti tidak dapat ditampilkan.</p>}
-    </>
-  )
-}
-
 export default function BuktiJadwal({ schedule, pending, error, clearError, onDecide, onReload }) {
-  const id = schedule.id_jadwal
-  const loadPhoto = useCallback((signal) => jadwalService.getEvidence(id, signal), [id])
   const [photoReady, setPhotoReady] = useState(false)
   const [note, setNote] = useState('')
   const [validation, setValidation] = useState('')
@@ -76,9 +41,7 @@ export default function BuktiJadwal({ schedule, pending, error, clearError, onDe
         <p className="wrap-anywhere text-zinc-600">{schedule.penghuni.nama_penghuni} · {formatTanggal(schedule.tanggal_piket)}</p>
         <Badge>{statusLabels[schedule.status_pengerjaan]}</Badge>
       </div>
-      <ApiPreview load={loadPhoto}>
-        {(blob) => <FotoBukti blob={blob} onReady={setPhotoReady} />}
-      </ApiPreview>
+      <BuktiPrivat scheduleId={schedule.id_jadwal} onReady={setPhotoReady} />
       {schedule.catatan_verifikasi && (
         <div className="space-y-1 text-sm">
           <p className="font-medium">Catatan verifikasi</p>

@@ -146,10 +146,15 @@ Phase 4D selesai.
 
 Phase 4E selesai.
 
-### Pekerjaan fitur berikutnya
+### Phase 4F — Halaman Penghuni
 
-- [ ] Bangun dashboard penghuni.
-- [ ] Lengkapi halaman jadwal penghuni dengan pembaruan status dan pengiriman bukti.
+- [x] Hubungkan dashboard ke ringkasan pribadi dan jadwal minggu ini. Sediakan tautan ke tugas, jadwal pribadi, dan riwayat.
+- [x] Tampilkan jadwal pribadi dan riwayat. Hubungkan aksi mulai piket, pratinjau dan penggantian foto, unggah multipart, status verifikasi, alasan penolakan, serta kirim ulang.
+- [x] Samakan batas satu foto JPG, JPEG, atau PNG hingga 2 MB pada frontend, backend, dan dokumentasi. Uji ukuran tepat 2.097.152 byte, penolakan satu byte di atas batas, dan penolakan format yang tidak didukung.
+- [x] Uji alur di Edge pada desktop 1440 px dan mobile 360 px melalui proxy Vite dengan data sementara. Verifikasi kondisi kosong, percobaan ulang, pencegahan pengiriman ganda, penolakan, pengiriman ulang, persetujuan, dan akses privat berdasarkan kepemilikan.
+- [x] Jalankan `php artisan test`, `npm.cmd run lint`, dan `npm.cmd run build`. Semua lulus dengan 46 tes backend dan 908 asersi.
+
+Phase 4F selesai.
 
 ## Phase 5 — Integration & Testing
 

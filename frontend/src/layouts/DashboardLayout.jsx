@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, Menu, Users, X } from 'lucide-react'
+import { CalendarDays, ClipboardList, History, LayoutDashboard, LogOut, Menu, Users, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import ApiFeedback from '../components/common/ApiFeedback.jsx'
@@ -43,6 +43,7 @@ export default function DashboardLayout() {
     ...(isPengelola ? [{ to: '/pengelola/penghuni', label: 'Data Penghuni', icon: Users }] : []),
     { to: '/tugas', label: 'Tugas Piket', icon: ClipboardList },
     { to: '/jadwal', label: 'Jadwal Piket', icon: CalendarDays },
+    ...(!isPengelola ? [{ to: '/penghuni/riwayat', label: 'Riwayat Piket', icon: History }] : []),
   ]
   const title = pathname === dashboardPath
     ? `Dashboard ${roleLabel.toLowerCase()}`

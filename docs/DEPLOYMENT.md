@@ -7,7 +7,7 @@ Pekerjaan pada dokumen ini dijadwalkan untuk Phase 6. Catat region, AMI Linux, t
 - Gunakan security group proyek. Batasi SSH (TCP 22) ke IP publik operator. Buka port HTTP atau HTTPS sesuai akses yang diperlukan untuk demo. Simpan private key di luar repo.
 - Siapkan pengguna deploy, Nginx, PHP-FPM dan ekstensi yang kompatibel, serta Composer. Bangun frontend dengan Node.js dan npm versi proyek di lingkungan build. Dokumentasikan versi, paket, dan langkah menjalankan ulang.
 - Siapkan direktori privat yang hanya dapat ditulis oleh proses yang memerlukannya untuk JSON runtime, foto bukti, sesi, cache, dan log. Gunakan penyimpanan persisten agar penggantian rilis mempertahankan JSON serta foto. Sajikan foto melalui API berotorisasi.
-- Untuk foto 5 MB, setel `upload_max_filesize=6M` dan `post_max_size=8M` di PHP-FPM serta `client_max_body_size 8m` di Nginx.
+- API menerima foto hingga 2 MB (2048 KiB). Setel `upload_max_filesize=3M` dan `post_max_size=4M` di PHP-FPM serta `client_max_body_size 4m` di Nginx untuk memberi ruang bagi body multipart.
 
 ## Deploy
 

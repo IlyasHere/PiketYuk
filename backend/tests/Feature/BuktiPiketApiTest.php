@@ -109,19 +109,20 @@ class BuktiPiketApiTest extends CrudApiTestCase
         $this->get('/api/jadwal/1/bukti')->assertNotFound();
     }
 
-    public function test_file_validation_uses_content_and_limits_each_upload_to_five_megabytes(): void
+    public function test_file_validation_uses_content_and_limits_each_upload_to_two_megabytes(): void
     {
         $this->asPenghuni();
         $this->upload(1, $this->file('palsu.png', '<?php echo "uji";'))->assertUnprocessable()
             ->assertJsonValidationErrors('bukti_foto');
         $bytes = base64_decode(self::PNG);
-        $large = $this->file('besar.png', str_pad($bytes, 5 * 1024 * 1024 + 1, 'a'));
-        $this->upload(1, $large)->assertUnprocessable()->assertJsonValidationErrors('bukti_foto');
+        $large = $this->file('besar.png', str_pad($bytes, 2 * 1024 * 1024 + 1, 'a'));
+        $this->upload(1, $large)->assertUnprocessable()
+            ->assertJsonPath('errors.bukti_foto.0', 'Ukuran foto maksimal 2 MB.');
         $this->post('/api/jadwal/1/bukti', [], ['Accept' => 'application/json'])
             ->assertUnprocessable()->assertJsonValidationErrors('bukti_foto');
         $this->assertSame([], Storage::disk('local')->allFiles('bukti-piket'));
 
-        $limit = $this->file('pas.png', str_pad($bytes, 5 * 1024 * 1024, 'a'));
+        $limit = $this->file('pas.png', str_pad($bytes, 2 * 1024 * 1024, 'a'));
         $this->upload(1, $limit)->assertCreated();
         $this->assertCount(1, Storage::disk('local')->allFiles('bukti-piket'));
     }

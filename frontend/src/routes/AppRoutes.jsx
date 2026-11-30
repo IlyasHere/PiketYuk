@@ -8,8 +8,8 @@ import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 import DashboardPage from '../pages/dashboard/DashboardPage.jsx'
 import JadwalPengelolaPage from '../pages/jadwal/JadwalPengelolaPage.jsx'
+import JadwalPenghuniPage from '../pages/jadwal/JadwalPenghuniPage.jsx'
 import PenghuniPage from '../pages/penghuni/PenghuniPage.jsx'
-import { JadwalPage } from '../pages/ResourcePage.jsx'
 import TugasPage from '../pages/tugas/TugasPage.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
@@ -39,7 +39,7 @@ function DashboardRedirect() {
 
 function JadwalRoute() {
   const { user } = useAuth()
-  return user.role === 'pengelola' ? <JadwalPengelolaPage /> : <JadwalPage />
+  return user.role === 'pengelola' ? <JadwalPengelolaPage /> : <JadwalPenghuniPage />
 }
 
 function NotFound() {
@@ -73,6 +73,7 @@ export default function AppRoutes() {
             </Route>
             <Route element={<ProtectedRoute roles={['penghuni']} />}>
               <Route path="penghuni/dashboard" element={<DashboardPage />} />
+              <Route path="penghuni/riwayat" element={<JadwalPenghuniPage history />} />
             </Route>
           </Route>
         </Route>

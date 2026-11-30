@@ -18,7 +18,7 @@ Backend memeriksa sesi, role, dan kepemilikan. Halaman login digunakan bersama d
 
 1. **Pengelola** masuk, membuka dashboard, lalu menambahkan data penghuni dan tugas. Pengelola memilih penghuni, tugas, dan tanggal saat membuat jadwal, kemudian memantau atau memperbarui status.
 2. **Registrasi penghuni** dimulai ketika pengelola memverifikasi identitas penghuni, membuat kode enam karakter berawalan `PY`, dan membagikannya secara privat. Kode berlaku tujuh hari dan dapat dipakai sekali. Penghuni mendaftar dengan kode, email, dan kata sandi, lalu masuk lewat halaman login bersama.
-3. **Penghuni** melihat jadwalnya dan mengunggah satu foto bukti setelah piket. Status berubah menjadi `menunggu_verifikasi`. Pengelola menyetujui bukti untuk menyelesaikan jadwal atau menolaknya dengan catatan. Penghuni dapat mengganti foto yang ditolak.
+3. **Penghuni** melihat jadwal pribadi dan riwayat, lalu dapat memulai piket serta mengunggah satu foto JPG, JPEG, atau PNG hingga 2 MB (2048 KiB). Status berubah menjadi `menunggu_verifikasi`. Pengelola menyetujui bukti untuk menyelesaikan jadwal atau menolaknya dengan catatan. Penghuni dapat membaca alasan penolakan dan mengirim ulang foto.
 
 ## Aturan penjadwalan
 

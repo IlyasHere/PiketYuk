@@ -154,7 +154,7 @@ Respons daftar, detail, pembuatan, pembaruan, dan perubahan status mencantumkan 
 | `GET /api/jadwal/{id}/bukti` | Penghuni pemilik atau pengelola | — | `200`, foto biner `image/jpeg` atau `image/png` |
 | `PATCH /api/jadwal/{id}/verifikasi` | Pengelola | `keputusan` (`setujui` atau `tolak`), `versi_bukti`, dan `catatan_verifikasi` | `200`, jadwal berstatus `selesai` atau `ditolak` |
 
-- Unggah JPG, JPEG, atau PNG hingga 5 MB (5120 KiB). Server memeriksa MIME dan tipe gambar aktual. Unggah tersedia dari `belum_dikerjakan`, `sedang_dikerjakan`, atau `ditolak`. Pengiriman ulang mengganti foto lama dan mengosongkan hasil verifikasi sebelumnya.
+- Unggah satu foto JPG, JPEG, atau PNG hingga 2 MB (2048 KiB atau 2.097.152 byte). Server memeriksa MIME dan tipe gambar aktual. Unggah tersedia dari `belum_dikerjakan`, `sedang_dikerjakan`, atau `ditolak`. Pengiriman ulang mengganti foto lama dan mengosongkan hasil verifikasi sebelumnya.
 - Pengelola memverifikasi jadwal berstatus `menunggu_verifikasi`. Penolakan wajib disertai catatan. Catatan persetujuan opsional. Panjang maksimal 500 karakter. Server menetapkan `verified_by` dan `verified_at`.
 - Respons jadwal mengembalikan `bukti_foto` sebagai URL API relatif atau null. Jika foto tersedia, respons menyertakan `versi_bukti`. Kirim versi dari foto yang diperiksa saat memverifikasi. Versi usang, file yang hilang saat verifikasi, atau transisi di luar alur mengembalikan `409`.
 - Akses foto jadwal orang lain oleh penghuni atau foto yang tidak tersedia mengembalikan `404`. Respons foto memakai `Cache-Control: private, no-store`. Agenda bersama menampilkan status tanpa foto dan catatan verifikasi.

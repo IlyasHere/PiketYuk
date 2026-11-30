@@ -64,12 +64,12 @@ class BuktiPiketController extends ApiController
                     409, 'Bukti baru dapat dikirim untuk jadwal yang belum diserahkan atau yang ditolak.');
 
                 $file = Validator::make($request->all(), [
-                    'bukti_foto' => ['bail', 'required', 'file', 'max:5120', 'mimetypes:image/jpeg,image/png'],
+                    'bukti_foto' => ['bail', 'required', 'file', 'max:2048', 'mimetypes:image/jpeg,image/png'],
                 ], [
                     'bukti_foto.required' => 'Foto bukti wajib diunggah.',
                     'bukti_foto.file' => 'Unggah satu file foto bukti.',
-                    'bukti_foto.uploaded' => 'Foto gagal diunggah. Ukuran maksimal 5 MB.',
-                    'bukti_foto.max' => 'Ukuran foto maksimal 5 MB.',
+                    'bukti_foto.uploaded' => 'Foto gagal diunggah. Ukuran maksimal 2 MB.',
+                    'bukti_foto.max' => 'Ukuran foto maksimal 2 MB.',
                     'bukti_foto.mimetypes' => 'Bukti harus berupa foto JPG, JPEG, atau PNG.',
                 ])->validate()['bukti_foto'];
 

@@ -38,17 +38,17 @@ Jalankan Laravel dan Vite di dua terminal dari root proyek.
 
 ```sh
 cd backend
-php -d upload_max_filesize=6M -d post_max_size=8M -S 127.0.0.1:8000 -t public
+php -d upload_max_filesize=3M -d post_max_size=4M -S 127.0.0.1:8000 -t public
 ```
 
-Pengaturan PHP pada perintah ini memberi ruang untuk unggahan multipart. API membatasi foto bukti hingga 5 MB.
+Pengaturan PHP pada perintah ini memberi ruang untuk unggahan multipart. API menerima satu foto bukti JPG, JPEG, atau PNG hingga 2 MB (2048 KiB).
 
 ```sh
 cd frontend
 npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Buka `http://127.0.0.1:5173/` untuk melihat placeholder PiketYuk. Uji proxy dengan `curl http://127.0.0.1:5173/api/health`. Respons yang diharapkan adalah HTTP 200 dengan `data.status` bernilai `ok`.
+Buka `http://127.0.0.1:5173/` untuk masuk ke PiketYuk. Uji proxy dengan `curl http://127.0.0.1:5173/api/health`. Respons yang diharapkan adalah HTTP 200 dengan `data.status` bernilai `ok`.
 
 ## Inisialisasi data lokal
 

@@ -5,10 +5,9 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 ## Fondasi sementara Phase 3B
 
 - `DashboardLayout` memuat sidebar, navbar dengan tombol keluar, dan konten halaman. Mulai lebar 1024 px sidebar tampil tetap. Di bawahnya, tombol menu membuka panel yang dapat ditutup dengan Escape atau setelah memilih tautan.
-- Sidebar pengelola memuat Dashboard, Data Penghuni, Tugas Piket, dan Jadwal Piket. Sidebar penghuni memuat Dashboard, Tugas Piket, dan Jadwal Piket.
+- Sidebar pengelola memuat Dashboard, Data Penghuni, Tugas Piket, dan Jadwal Piket. Sidebar penghuni memuat Dashboard, Tugas Piket, Jadwal Piket, dan Riwayat Piket.
 - `AuthLayout` menyediakan satu kartu untuk form login dan registrasi yang sudah tersambung ke sesi Phase 3A.
 - Komponen umum di `frontend/src/components/ui/` meliputi Button, Input, Card, Table, Badge, dan Modal. Tabel dapat digulir secara horizontal pada layar sempit. Status tetap ditampilkan sebagai teks.
-- Dashboard menampilkan ringkasan dari API. Halaman Jadwal Piket penghuni menampilkan pratinjau jadwal miliknya hingga lima baris.
 
 ## Rencana halaman fitur
 
@@ -17,10 +16,11 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 | Login | Form email dan kata sandi bersama untuk semua pengguna. Sediakan tautan registrasi penghuni. |
 | Register | Form kode undangan, email, kata sandi, dan konfirmasi. Setelah berhasil, arahkan ke login dengan pesan konfirmasi. |
 | Dashboard Pengelola | Kartu jumlah penghuni, tugas, jadwal dan status. Tampilkan jadwal terdekat dan tautan membuat jadwal. |
-| Dashboard Penghuni | Kartu jumlah jadwal dan status milik sendiri. Tampilkan piket terdekat. |
+| Dashboard Penghuni | Periode minggu berjalan di WIB, jumlah jadwal pribadi per status, dan nama tugas, lokasi, tanggal, serta status jadwal minggu ini. Tautan cepat membuka Daftar Tugas, Jadwal Pribadi, dan Riwayat Piket. |
 | Data Penghuni | Tabel nama, kamar, telepon, status akun, dan aksi. Pencarian memakai nama atau nomor kamar. Kode enam karakter tampil di dialog penerbitan dengan aksi salin dan informasi masa berlaku. |
 | Tugas Piket | Tabel menampilkan nama, deskripsi, dan lokasi. Pengelola dapat mencari pada ketiga kolom serta menambah, mengedit, dan menghapus tugas melalui dialog. Konfirmasi penghapusan menyebut nama tugas dan menampilkan pesan konflik jika tugas dipakai jadwal. Penghuni dapat membaca daftar tugas. |
 | Jadwal Piket | Pengelola melihat penghuni, tugas, lokasi, tanggal, dan status untuk periode Senin–Minggu (WIB). Panah berpindah minggu, filter tanggal memilih hari dan minggu, serta filter status membatasi hasil. Tambah, edit, hapus, dan verifikasi tersedia melalui dialog. Foto dimuat dari API privat. Pengelola dapat menyetujui atau menolak bukti yang menunggu verifikasi setelah foto tampil. Catatan wajib saat penolakan. |
+| Jadwal Pribadi dan Riwayat Piket | Penghuni melihat seluruh jadwal miliknya di Jadwal Piket. Riwayat memuat jadwal sebelum hari ini menurut waktu Jakarta. Mulai piket tersedia saat belum dikerjakan. Dialog menampilkan pratinjau satu foto JPG, JPEG, atau PNG hingga 2 MB dan memungkinkan penggantian pilihan sebelum dikirim. Setelah verifikasi, kartu menampilkan status terbaru dan alasan penolakan jika ada. Penghuni dapat membuka foto yang dikirim dari endpoint privat, mengirim ulang bukti yang ditolak, dan memuat ulang daftar untuk melihat perubahan status. |
 
 ## Layout dan interaksi
 
