@@ -121,6 +121,7 @@ class BuktiPiketApiTest extends CrudApiTestCase
         $this->post('/api/jadwal/1/bukti', [], ['Accept' => 'application/json'])
             ->assertUnprocessable()->assertJsonValidationErrors('bukti_foto');
         $this->assertSame([], Storage::disk('local')->allFiles('bukti-piket'));
+        $this->assertSame('belum_dikerjakan', $this->storage->find('jadwal', 1)['status_pengerjaan']);
 
         $limit = $this->file('pas.png', str_pad($bytes, 2 * 1024 * 1024, 'a'));
         $this->upload(1, $limit)->assertCreated();

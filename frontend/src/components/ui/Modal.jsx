@@ -9,6 +9,10 @@ export default function Modal({ id, open, onClose, labelledBy, className = '', c
       dialog.showModal()
     } else if (!open && dialog.open) {
       dialog.close()
+      // Memuat ulang tabel dapat menghapus tombol yang membuka dialog.
+      if (document.activeElement === document.body) {
+        dialog.closest('main')?.focus()
+      }
     }
   }, [open])
 

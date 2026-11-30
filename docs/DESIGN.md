@@ -15,7 +15,7 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 | --- | --- |
 | Login | Form email dan kata sandi bersama untuk semua pengguna. Sediakan tautan registrasi penghuni. |
 | Register | Form kode undangan, email, kata sandi, dan konfirmasi. Setelah berhasil, arahkan ke login dengan pesan konfirmasi. |
-| Dashboard Pengelola | Kartu jumlah penghuni, tugas, jadwal dan status. Tampilkan jadwal terdekat dan tautan membuat jadwal. |
+| Dashboard Pengelola | Kartu jumlah penghuni, tugas, jadwal minggu ini, dan piket selesai. Tampilkan persentase penyelesaian, jumlah bukti menunggu verifikasi, jadwal hari ini dan minggu ini, serta penghuni yang belum terjadwal. Pengelola membuat jadwal dari menu Jadwal Piket. |
 | Dashboard Penghuni | Periode minggu berjalan di WIB, jumlah jadwal pribadi per status, dan nama tugas, lokasi, tanggal, serta status jadwal minggu ini. Tautan cepat membuka Daftar Tugas, Jadwal Pribadi, dan Riwayat Piket. |
 | Data Penghuni | Tabel nama, kamar, telepon, status akun, dan aksi. Pencarian memakai nama atau nomor kamar. Kode enam karakter tampil di dialog penerbitan dengan aksi salin dan informasi masa berlaku. |
 | Tugas Piket | Tabel menampilkan nama, deskripsi, dan lokasi. Pengelola dapat mencari pada ketiga kolom serta menambah, mengedit, dan menghapus tugas melalui dialog. Konfirmasi penghapusan menyebut nama tugas dan menampilkan pesan konflik jika tugas dipakai jadwal. Penghuni dapat membaca daftar tugas. |

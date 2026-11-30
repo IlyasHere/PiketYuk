@@ -60,4 +60,4 @@ Setelah inisialisasi, ambil cookie dari `GET /api/csrf-token` melalui origin Vit
 
 ## Pengujian
 
-Jalankan `php artisan test` dari `backend/`. Dari `frontend/`, jalankan `npm run lint` dan `npm run build`. Hasil build tersedia di `frontend/dist/`. [Roadmap dan hasil verifikasi](docs/TASKS.md)
+Jalankan `php artisan test` dari `backend/`. Dari `frontend/`, jalankan `npm run lint` dan `npm run build`. Hasil build tersedia di `frontend/dist/`. [Skenario dan hasil uji integrasi](docs/TESTING.md) · [Roadmap](docs/TASKS.md)

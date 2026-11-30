@@ -158,10 +158,13 @@ Phase 4F selesai.
 
 ## Phase 5 — Integration & Testing
 
-- [ ] Integrasikan halaman dengan REST API dan verifikasi CRUD end-to-end.
-- [ ] Uji sesi, CSRF melalui HTTP nyata, role, serta akses jadwal milik sendiri.
-- [ ] Uji penulisan bersamaan, kegagalan tulis, serta integritas data setelah restart.
-- [ ] Uji tampilan responsif dan production build.
+- [x] Uji alur penuh melalui UI dan REST API, dari penerbitan kode dan registrasi sampai persetujuan bukti pengganti serta pencocokan dashboard dan riwayat.
+- [x] Uji CSRF dan sesi melalui HTTP, pembatasan role dan kepemilikan, rate limiting, konflik relasi, serta batas dan privasi bukti.
+- [x] Uji penulisan bersamaan, kegagalan penyimpanan, dan integritas JSON serta foto setelah restart lokal.
+- [x] Uji halaman dan dialog pada 1440, 1280, 768, 390, dan 360 px. Perbaiki fokus saat dialog ditutup setelah tabel dimuat ulang, lalu verifikasi ulang.
+- [x] Bandingkan cakupan Phase 4E dan 4F. Jalankan `php artisan test`, `npm.cmd run lint`, dan `npm.cmd run build`. Backend lulus 46 tes dengan 909 asersi. Lint dan build lulus.
+
+Phase 5 selesai. [Skenario, hasil aktual, dan batas pengujian](TESTING.md).
 
 ## Phase 6 — AWS Deployment
 

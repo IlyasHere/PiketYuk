@@ -56,7 +56,7 @@ Representasi penghuni, tugas, dan jadwal mengikuti field entitas di [arsitektur]
 ## Sesi dan CSRF
 
 1. Panggil `GET /api/csrf-token` sebelum request pertama yang mengubah data. Respons `200` berisi `data: null` dan Laravel mengirim cookie sesi `HttpOnly` serta cookie `XSRF-TOKEN`.
-2. Baca `XSRF-TOKEN` melalui Axios dan sertakan nilainya di header `X-XSRF-TOKEN` untuk `POST`, `PUT`, `PATCH`, dan `DELETE`, termasuk login, registrasi, dan logout. Browser mengirim cookie sesi secara same-origin.
+2. Axios membaca `XSRF-TOKEN` dan menyertakannya di header `X-XSRF-TOKEN` untuk `POST`, `PUT`, `PATCH`, dan `DELETE`, termasuk login, registrasi, dan logout. Browser mengirim cookie sesi secara same-origin. Laravel menerima metadata permintaan `Sec-Fetch-Site: same-origin` dan memeriksa token sesi saat metadata origin yang diterima tidak tersedia.
 3. Gunakan cookie terbaru setelah login atau logout. Jika CSRF gagal dengan `419`, ambil cookie baru dan periksa sesi melalui `/api/me`. Minta pengguna mengirim ulang aksi bila sesi masih aktif. Jika sesi habis, arahkan ke login.
 4. Respons API memakai `Cache-Control: no-store`. Pada deployment HTTPS, aktifkan `SESSION_SECURE_COOKIE=true`.
 
