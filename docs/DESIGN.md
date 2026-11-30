@@ -8,7 +8,7 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 - Sidebar pengelola memuat Dashboard, Data Penghuni, Tugas Piket, dan Jadwal Piket. Sidebar penghuni memuat Dashboard, Tugas Piket, dan Jadwal Piket.
 - `AuthLayout` menyediakan satu kartu untuk form login dan registrasi yang sudah tersambung ke sesi Phase 3A.
 - Komponen umum di `frontend/src/components/ui/` meliputi Button, Input, Card, Table, Badge, dan Modal. Tabel dapat digulir secara horizontal pada layar sempit. Status tetap ditampilkan sebagai teks.
-- Dashboard menampilkan ringkasan dari API. Halaman Jadwal Piket menampilkan pratinjau baca-saja hingga lima baris untuk menguji layout dan navigasi.
+- Dashboard menampilkan ringkasan dari API. Halaman Jadwal Piket penghuni menampilkan pratinjau jadwal miliknya hingga lima baris.
 
 ## Rencana halaman fitur
 
@@ -20,7 +20,7 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 | Dashboard Penghuni | Kartu jumlah jadwal dan status milik sendiri. Tampilkan piket terdekat. |
 | Data Penghuni | Tabel nama, kamar, telepon, status akun, dan aksi. Pencarian memakai nama atau nomor kamar. Kode enam karakter tampil di dialog penerbitan dengan aksi salin dan informasi masa berlaku. |
 | Tugas Piket | Tabel menampilkan nama, deskripsi, dan lokasi. Pengelola dapat mencari pada ketiga kolom serta menambah, mengedit, dan menghapus tugas melalui dialog. Konfirmasi penghapusan menyebut nama tugas dan menampilkan pesan konflik jika tugas dipakai jadwal. Penghuni dapat membaca daftar tugas. |
-| Jadwal Piket | Tampilkan penghuni, tugas, tanggal, dan badge status. Penghuni mengunggah satu foto untuk jadwal sendiri dan dapat menggantinya setelah ditolak. Pengelola melihat bukti serta menyetujui atau menolak dengan catatan. |
+| Jadwal Piket | Pengelola melihat penghuni, tugas, lokasi, tanggal, dan status untuk periode Senin–Minggu (WIB). Panah berpindah minggu, filter tanggal memilih hari dan minggu, serta filter status membatasi hasil. Tambah, edit, hapus, dan verifikasi tersedia melalui dialog. Foto dimuat dari API privat. Pengelola dapat menyetujui atau menolak bukti yang menunggu verifikasi setelah foto tampil. Catatan wajib saat penolakan. |
 
 ## Layout dan interaksi
 

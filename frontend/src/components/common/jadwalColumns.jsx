@@ -1,7 +1,7 @@
 import Badge from '../ui/Badge.jsx'
 import { formatTanggal } from '../../utils/formatTanggal.js'
 
-const statusLabels = {
+export const statusLabels = {
   belum_dikerjakan: 'Belum dikerjakan',
   sedang_dikerjakan: 'Sedang dikerjakan',
   menunggu_verifikasi: 'Menunggu verifikasi',

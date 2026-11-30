@@ -136,10 +136,20 @@ Phase 4C selesai.
 
 Phase 4D selesai.
 
+### Phase 4E — Jadwal & Verifikasi
+
+- [x] Tampilkan jadwal pengelola per minggu (Senin–Minggu, Asia/Jakarta) dengan lokasi, navigasi minggu, filter tanggal dan status, serta kondisi memuat, kosong, dan gagal.
+- [x] Hubungkan form tambah dan edit ke pilihan penghuni dan tugas dari API. Terapkan validasi, konfirmasi hapus, dan tampilkan konflik `409` dari aturan jadwal mingguan.
+- [x] Tampilkan foto dari endpoint privat. Gunakan versi bukti saat menyetujui atau menolak, validasi alasan penolakan, dan sediakan pemuatan ulang jadwal ketika bukti sudah berubah.
+- [x] Uji CRUD, filter, konflik lintas tahun, akses foto berdasarkan sesi dan kepemilikan, versi bukti usang, persetujuan, dan penolakan di Edge melalui proxy Vite dengan data sementara. Tampilan desktop dan mobile 360 px lulus.
+- [x] Jalankan `php artisan test`, `npm.cmd run lint`, dan `npm.cmd run build`. Semua lulus dengan 46 tes backend dan 909 asersi.
+
+Phase 4E selesai.
+
 ### Pekerjaan fitur berikutnya
 
 - [ ] Bangun dashboard penghuni.
-- [ ] Bangun pengelolaan jadwal dan pembaruan status.
+- [ ] Lengkapi halaman jadwal penghuni dengan pembaruan status dan pengiriman bukti.
 
 ## Phase 5 — Integration & Testing
 

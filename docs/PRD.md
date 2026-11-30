@@ -22,7 +22,7 @@ Backend memeriksa sesi, role, dan kepemilikan. Halaman login digunakan bersama d
 
 ## Aturan penjadwalan
 
-Setiap penghuni dapat memiliki paling banyak satu jadwal dari Senin hingga Minggu pada minggu yang sama, meskipun tugas atau tanggal berbeda. Saat jadwal diubah, hitungan mengecualikan jadwal yang sedang diedit.
+Setiap penghuni dapat memiliki paling banyak satu jadwal dari Senin hingga Minggu pada minggu yang sama di zona waktu Asia/Jakarta, meskipun tugas atau tanggal berbeda. Saat jadwal diubah, hitungan mengecualikan jadwal yang sedang diedit.
 
 ## Batasan
 

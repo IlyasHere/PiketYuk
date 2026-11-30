@@ -7,6 +7,7 @@ import DashboardLayout from '../layouts/DashboardLayout.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 import DashboardPage from '../pages/dashboard/DashboardPage.jsx'
+import JadwalPengelolaPage from '../pages/jadwal/JadwalPengelolaPage.jsx'
 import PenghuniPage from '../pages/penghuni/PenghuniPage.jsx'
 import { JadwalPage } from '../pages/ResourcePage.jsx'
 import TugasPage from '../pages/tugas/TugasPage.jsx'
@@ -36,6 +37,11 @@ function DashboardRedirect() {
   return <Navigate to={user ? `/${user.role}/dashboard` : '/login'} replace />
 }
 
+function JadwalRoute() {
+  const { user } = useAuth()
+  return user.role === 'pengelola' ? <JadwalPengelolaPage /> : <JadwalPage />
+}
+
 function NotFound() {
   return (
     <main className="mx-auto max-w-md space-y-4 px-4 py-8">
@@ -60,7 +66,7 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
             <Route path="tugas" element={<TugasPage />} />
-            <Route path="jadwal" element={<JadwalPage />} />
+            <Route path="jadwal" element={<JadwalRoute />} />
             <Route element={<ProtectedRoute roles={['pengelola']} />}>
               <Route path="pengelola/dashboard" element={<DashboardPage />} />
               <Route path="pengelola/penghuni" element={<PenghuniPage />} />
