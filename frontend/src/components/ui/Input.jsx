@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-export default function Input({ label, error, id, endAdornment, ...props }) {
+export default function Input({ as: Field = 'input', label, error, id, endAdornment, ...props }) {
   const generatedId = useId()
   const inputId = id ?? generatedId
 
@@ -8,7 +8,7 @@ export default function Input({ label, error, id, endAdornment, ...props }) {
     <div className="space-y-1.5">
       <label className="block text-sm font-medium text-zinc-900" htmlFor={inputId}>{label}</label>
       <div className="relative">
-        <input
+        <Field
           {...props}
           id={inputId}
           aria-invalid={error ? true : undefined}

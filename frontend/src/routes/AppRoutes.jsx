@@ -8,7 +8,8 @@ import LoginPage from '../pages/auth/LoginPage.jsx'
 import RegisterPage from '../pages/auth/RegisterPage.jsx'
 import DashboardPage from '../pages/dashboard/DashboardPage.jsx'
 import PenghuniPage from '../pages/penghuni/PenghuniPage.jsx'
-import { JadwalPage, TugasPage } from '../pages/ResourcePage.jsx'
+import { JadwalPage } from '../pages/ResourcePage.jsx'
+import TugasPage from '../pages/tugas/TugasPage.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 function CheckSession() {

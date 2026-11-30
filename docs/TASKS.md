@@ -125,10 +125,21 @@ Phase 4B selesai.
 
 Phase 4C selesai.
 
+### Phase 4D — Revisi & Tugas Piket
+
+- [x] Verifikasi format kode registrasi enam karakter, penyimpanan HMAC, masa berlaku tujuh hari, pemakaian sekali, pembatalan saat dibuat ulang, dan hak akses penerbitan.
+- [x] Tambahkan batas registrasi global 300 percobaan per 24 jam. Verifikasi batas per IP, batas global per menit dan per 24 jam, serta penolakan login pengelola dengan kata sandi salah (`401`).
+- [x] Hubungkan halaman Tugas Piket ke API untuk melihat nama, deskripsi, dan lokasi. Pengelola dapat mencari, menambah, mengedit, dan menghapus. Penghuni dapat membaca daftar.
+- [x] Validasi isian dan tampilkan konfirmasi penghapusan, pesan konflik `409`, indikator pemuatan, kondisi kosong, dan pesan gagal memuat dengan opsi coba lagi.
+- [x] Uji di Edge melalui proxy Vite dan JSON sementara. CRUD, pencarian, validasi, konflik jadwal, hak akses, login, registrasi, serta tampilan desktop dan layar 360 px lulus.
+- [x] Jalankan `php artisan test`, `npm.cmd run lint`, dan `npm.cmd run build`. Semua lulus dengan 46 tes backend dan 909 asersi.
+
+Phase 4D selesai.
+
 ### Pekerjaan fitur berikutnya
 
 - [ ] Bangun dashboard penghuni.
-- [ ] Bangun pengelolaan tugas, jadwal, dan pembaruan status.
+- [ ] Bangun pengelolaan jadwal dan pembaruan status.
 
 ## Phase 5 — Integration & Testing
 

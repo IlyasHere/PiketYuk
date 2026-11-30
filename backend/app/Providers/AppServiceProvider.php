@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('piket-register', fn (Request $request) => [
             Limit::perMinute(5)->by($request->ip())->response($reject),
             Limit::perMinute(30)->by('semua')->response($reject),
+            Limit::perDay(300)->by('semua-harian')->response($reject),
         ]);
         RateLimiter::for('piket-invite', fn (Request $request) => Limit::perMinute(10)->by($request->ip())->response($reject));
     }

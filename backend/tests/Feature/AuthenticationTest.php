@@ -87,8 +87,10 @@ class AuthenticationTest extends TestCase
         $this->send($cookies, 'GET', '/api/me')->assertUnauthorized();
         $this->send($cookies, 'GET', '/api/csrf-token')->assertOk();
 
-        $this->send($cookies, 'POST', '/api/login', ['email' => 'rani@example.test', 'password' => 'keliru'])
-            ->assertUnauthorized()->assertJsonPath('message', 'Email atau kata sandi salah.');
+        foreach (['rani@example.test', 'pengelola@example.test'] as $email) {
+            $this->send($cookies, 'POST', '/api/login', ['email' => $email, 'password' => 'keliru'])
+                ->assertUnauthorized()->assertJsonPath('message', 'Email atau kata sandi salah.');
+        }
         $this->send($cookies, 'GET', '/api/me')->assertUnauthorized();
         $this->send($cookies, 'POST', '/api/logout')->assertUnauthorized();
     }
@@ -286,6 +288,31 @@ class AuthenticationTest extends TestCase
 
         $this->send($cookies, 'POST', '/api/login', $login)->assertStatus(429)->assertHeader('Retry-After');
         $this->send($cookies, 'POST', '/api/register', $registration)->assertStatus(429)->assertHeader('Retry-After');
+    }
+
+    public function test_registration_rate_limits_apply_across_ips(): void
+    {
+        $this->freezeTime();
+        $cookies = [];
+        $this->send($cookies, 'GET', '/api/csrf-token')->assertOk();
+        $registration = $this->registration('PY2345');
+
+        for ($minute = 0; $minute < 10; $minute++) {
+            for ($host = 1; $host <= 6; $host++) {
+                $this->withServerVariables(['REMOTE_ADDR' => "192.0.2.{$host}"]);
+                for ($attempt = 0; $attempt < 5; $attempt++) {
+                    $this->send($cookies, 'POST', '/api/register', $registration)->assertUnprocessable();
+                }
+            }
+
+            $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.7']);
+            $this->send($cookies, 'POST', '/api/register', $registration)
+                ->assertStatus(429)->assertHeader('Retry-After', '60');
+            $this->travel(1)->minute();
+        }
+
+        $this->send($cookies, 'POST', '/api/register', $registration)
+            ->assertStatus(429)->assertHeader('Retry-After', (string) (24 * 60 * 60 - 10 * 60));
     }
 
     private function issueCode(): string

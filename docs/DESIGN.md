@@ -8,7 +8,7 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 - Sidebar pengelola memuat Dashboard, Data Penghuni, Tugas Piket, dan Jadwal Piket. Sidebar penghuni memuat Dashboard, Tugas Piket, dan Jadwal Piket.
 - `AuthLayout` menyediakan satu kartu untuk form login dan registrasi yang sudah tersambung ke sesi Phase 3A.
 - Komponen umum di `frontend/src/components/ui/` meliputi Button, Input, Card, Table, Badge, dan Modal. Tabel dapat digulir secara horizontal pada layar sempit. Status tetap ditampilkan sebagai teks.
-- Dashboard menampilkan ringkasan dari API. Halaman entitas menampilkan pratinjau baca-saja hingga lima baris untuk menguji layout dan navigasi.
+- Dashboard menampilkan ringkasan dari API. Halaman Jadwal Piket menampilkan pratinjau baca-saja hingga lima baris untuk menguji layout dan navigasi.
 
 ## Rencana halaman fitur
 
@@ -19,7 +19,7 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 | Dashboard Pengelola | Kartu jumlah penghuni, tugas, jadwal dan status. Tampilkan jadwal terdekat dan tautan membuat jadwal. |
 | Dashboard Penghuni | Kartu jumlah jadwal dan status milik sendiri. Tampilkan piket terdekat. |
 | Data Penghuni | Tabel nama, kamar, telepon, status akun, dan aksi. Pencarian memakai nama atau nomor kamar. Kode enam karakter tampil di dialog penerbitan dengan aksi salin dan informasi masa berlaku. |
-| Tugas Piket | Daftar dan detail tugas. Aksi tambah, edit, dan hapus tersedia untuk pengelola. |
+| Tugas Piket | Tabel menampilkan nama, deskripsi, dan lokasi. Pengelola dapat mencari pada ketiga kolom serta menambah, mengedit, dan menghapus tugas melalui dialog. Konfirmasi penghapusan menyebut nama tugas dan menampilkan pesan konflik jika tugas dipakai jadwal. Penghuni dapat membaca daftar tugas. |
 | Jadwal Piket | Tampilkan penghuni, tugas, tanggal, dan badge status. Penghuni mengunggah satu foto untuk jadwal sendiri dan dapat menggantinya setelah ditolak. Pengelola melihat bukti serta menyetujui atau menolak dengan catatan. |
 
 ## Layout dan interaksi

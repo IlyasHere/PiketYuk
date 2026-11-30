@@ -3,14 +3,8 @@ import { jadwalColumns } from '../components/common/jadwalColumns.jsx'
 import Card from '../components/ui/Card.jsx'
 import Table from '../components/ui/Table.jsx'
 import { jadwalService } from '../services/jadwalService.js'
-import { tugasService } from '../services/tugasService.js'
 
 const previewLimit = 5
-
-const taskColumns = [
-  { key: 'nama_tugas', label: 'Nama tugas' },
-  { key: 'lokasi_tugas', label: 'Lokasi' },
-]
 
 function ResourcePage({ label, load, columns, rowKey }) {
   return (
@@ -30,10 +24,6 @@ function ResourcePage({ label, load, columns, rowKey }) {
       </ApiPreview>
     </Card>
   )
-}
-
-export function TugasPage() {
-  return <ResourcePage label="Tugas piket" load={tugasService.list} columns={taskColumns} rowKey="id_tugas" />
 }
 
 export function JadwalPage() {

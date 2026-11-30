@@ -9,7 +9,7 @@ PiketYuk mengatur piket kebersihan dalam satu lingkungan kos. Pengelola membuat 
 | Autentikasi | Login dan logout dengan akun inisialisasi | Registrasi dengan kode undangan, login, dan logout |
 | Dashboard | Ringkasan penghuni, tugas, dan semua status jadwal | Ringkasan status serta jadwal milik sendiri |
 | Data penghuni | Tambah, lihat, ubah, hapus, dan terbitkan kode registrasi | — |
-| Tugas piket | Tambah, lihat, ubah, hapus | Lihat daftar dan detail tugas |
+| Tugas piket | Tambah, lihat, cari, ubah, hapus | Lihat daftar beserta nama, deskripsi, dan lokasi |
 | Jadwal piket | Kelola jadwal, lihat bukti, serta setujui atau tolak bukti | Lihat jadwal sendiri, ubah status awal, unggah foto, dan kirim ulang bukti yang ditolak |
 
 Backend memeriksa sesi, role, dan kepemilikan. Halaman login digunakan bersama dan pengguna diarahkan sesuai role setelah masuk.
