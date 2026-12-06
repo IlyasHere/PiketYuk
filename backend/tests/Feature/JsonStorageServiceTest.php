@@ -120,9 +120,9 @@ class JsonStorageServiceTest extends TestCase
         $this->assertSame($tasks, file_get_contents($this->dataDirectory.'/tugas.json'));
         $this->assertSame($schedule, file_get_contents($this->dataDirectory.'/jadwal.json'));
 
-        $updated = $this->storage->update('jadwal', 1, ['created_by' => 2, 'status_pengerjaan' => 'sedang_dikerjakan']);
+        $updated = $this->storage->update('jadwal', 1, ['created_by' => 2, 'id_tugas' => 2]);
         $this->assertSame(1, $updated['created_by']);
-        $this->assertSame('sedang_dikerjakan', $updated['status_pengerjaan']);
+        $this->assertSame(2, $updated['id_tugas']);
     }
 
     public function test_missing_file_is_reported(): void

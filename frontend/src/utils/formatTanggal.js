@@ -1,5 +1,14 @@
-const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'UTC' })
+import { awalMinggu, geserTanggal } from './mingguPiket.js'
 
-export function formatTanggal(date) {
-  return dateFormat.format(new Date(date))
+const periodFormat = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+export function formatPeriode(date) {
+  const start = awalMinggu(date)
+  const end = geserTanggal(start, 6)
+  return periodFormat.formatRange(new Date(start), new Date(end))
 }

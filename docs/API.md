@@ -12,7 +12,7 @@ Gunakan base URL `/api` dan header `Accept: application/json`. Untuk request JSO
     "id_penghuni": 4,
     "id_tugas": 2,
     "created_by": 1,
-    "tanggal_piket": "2026-12-02",
+    "tanggal_piket": "2026-12-07",
     "status_pengerjaan": "belum_dikerjakan",
     "bukti_foto": null,
     "submitted_at": null,
@@ -46,7 +46,7 @@ Daftar memakai array di `data`, termasuk `[]` saat kosong. Logout dan penghapusa
 {
   "message": "Data tidak valid.",
   "errors": {
-    "tanggal_piket": ["Tanggal piket harus berformat YYYY-MM-DD."]
+    "tanggal_piket": ["Periode piket harus tanggal yang valid dengan format YYYY-MM-DD."]
   }
 }
 ```
@@ -83,19 +83,19 @@ Jika penghuni sudah memiliki akun, penerbitan mengembalikan `409`. Registrasi me
 
 `GET /api/dashboard` mengembalikan `200` untuk kedua role dengan sesi aktif dan `401` untuk tamu. Isi `data` selalu mencakup `periode` dengan `mulai`, `akhir`, `hari_ini` (`YYYY-MM-DD`), dan `zona_waktu` bernilai `Asia/Jakarta`. Periode berjalan dari Senin hingga Minggu, keduanya inklusif.
 
-`total_jadwal`, `total_belum_dikerjakan`, `total_sedang_dikerjakan`, `total_menunggu_verifikasi`, `total_selesai`, dan `total_ditolak` menghitung semua jadwal minggu ini untuk pengelola dan jadwal pribadi minggu ini untuk penghuni.
+`total_jadwal`, `total_belum_dikerjakan`, `total_menunggu_verifikasi`, `total_ditolak`, dan `total_selesai` menghitung semua jadwal minggu ini untuk pengelola dan jadwal pribadi minggu ini untuk penghuni.
 
 | Role | Field tambahan di `data` | Isi |
 | --- | --- | --- |
 | Pengelola | `total_penghuni`, `total_tugas` | Jumlah seluruh penghuni dan jenis tugas, terlepas dari periode. |
 | Pengelola | `persentase_penyelesaian` | Persentase jadwal minggu ini yang selesai, dibulatkan hingga dua desimal. Nilainya `0` jika belum ada jadwal. |
-| Pengelola | `jadwal_hari_ini`, `jadwal_minggu_ini` | Daftar jadwal dengan relasi yang sama seperti respons CRUD. |
+| Pengelola | `jadwal_hari_ini`, `jadwal_minggu_ini` | `jadwal_hari_ini` memuat piket berstatus Belum dikerjakan atau Ditolak pada periode aktif. `jadwal_minggu_ini` memuat semua jadwal dalam periode tersebut. Keduanya menyertakan relasi seperti pada respons CRUD. |
 | Pengelola | `penghuni_belum_terjadwal` | Penghuni tanpa jadwal minggu ini. Tiap objek berisi `id_penghuni`, `nama_penghuni`, dan `nomor_kamar`. |
 | Penghuni | `jadwal_pribadi_minggu_ini` | Daftar jadwal milik akun aktif untuk minggu ini, dengan relasi yang sama seperti respons CRUD. |
 | Penghuni | `jadwal_bersama` | Agenda kos minggu ini. Tiap objek hanya berisi `tanggal_piket`, `status_pengerjaan`, dan `tugas` dengan `id_tugas`, `nama_tugas`, serta `lokasi_tugas`. Hak akses detail jadwal tetap mengikuti kepemilikan. |
-| Penghuni | `riwayat_piket` | Jadwal pribadi bertanggal sebelum hari ini dengan semua status, dari tanggal dan ID terbaru. |
+| Penghuni | `riwayat_piket` | Jadwal pribadi dari periode yang telah berakhir, dengan semua status, diurutkan dari tanggal dan ID terbaru. |
 
-Daftar jadwal hari ini dan minggu ini diurutkan berdasarkan tanggal lalu ID menaik. Daftar tanpa data mengembalikan `[]` dan hitungan tanpa data mengembalikan `0`.
+Daftar jadwal minggu ini diurutkan berdasarkan `tanggal_piket` lalu ID menaik. Daftar tanpa data mengembalikan `[]` dan hitungan tanpa data mengembalikan `0`.
 
 ## Penghuni
 
@@ -134,30 +134,29 @@ Pada create dan update, semua field wajib berupa string. Nama dan lokasi maksima
 | `POST /api/jadwal` | Pengelola | `id_penghuni`, `id_tugas`, `tanggal_piket` | `201`, jadwal baru |
 | `PUT /api/jadwal/{id}` | Pengelola | `id_penghuni`, `id_tugas`, `tanggal_piket` | `200`, jadwal terbaru |
 | `DELETE /api/jadwal/{id}` | Pengelola | — | `200`, null |
-| `PATCH /api/jadwal/{id}/status` | Kedua role | `status_pengerjaan` | `200`, jadwal dengan status terbaru |
 
-Pada create dan update, semua field dalam tabel wajib. Kedua ID harus berupa integer JSON positif yang merujuk ke record yang ada. `tanggal_piket` harus tanggal kalender valid berformat `YYYY-MM-DD`. Referensi atau field yang tidak valid menghasilkan `422`. Field di luar body yang ditentukan juga menghasilkan `422`.
+Pada create dan update, semua field dalam tabel wajib. Kedua ID harus berupa integer JSON positif yang merujuk ke record yang ada. `tanggal_piket` menerima tanggal kalender berformat `YYYY-MM-DD` dan disimpan sebagai Senin dari minggu tersebut. Jadwal lama dengan tanggal selain Senin tetap dibaca sebagai bagian dari periode yang sama. Referensi atau field yang tidak valid, termasuk field di luar body yang ditentukan, menghasilkan `422`.
 
-Server menetapkan `created_by` dari sesi pengelola dan status awal `belum_dikerjakan`. `PUT` mempertahankan `created_by`, `created_at`, dan status. Jika bukti sudah tersedia, perubahan penghuni, tugas, atau tanggal ditolak dengan `409`. `PATCH /status` hanya mengubah `status_pengerjaan` dan `updated_at` di antara `belum_dikerjakan` dan `sedang_dikerjakan`. Status lain berasal dari alur bukti.
+Server menetapkan `created_by` dari sesi pengelola dan status awal `belum_dikerjakan`. `PUT` mempertahankan `created_by`, `created_at`, dan status. Jika bukti sudah tersedia, perubahan penghuni, tugas, atau periode ditolak dengan `409`. Unggahan mengubah status menjadi `menunggu_verifikasi`. Piket berstatus `selesai` setelah pengelola menyetujui bukti.
 
-Pada create dan update, satu penghuni hanya dapat memiliki satu jadwal dalam minggu yang sama (Senin–Minggu, zona `Asia/Jakarta`). Update mengecualikan jadwal yang sedang diedit. Duplikasi penghuni, tugas, dan tanggal atau benturan mingguan mengembalikan `409` dengan pesan konflik.
+Pada create dan update, satu penghuni hanya dapat memiliki satu jadwal dalam minggu yang sama (Senin–Minggu, zona `Asia/Jakarta`). Update mengecualikan jadwal yang sedang diedit. Benturan periode mengembalikan `409` dengan pesan konflik.
 
-Pengelola dapat melihat semua jadwal. Filter daftar penghuni berdasarkan `id_penghuni` dari akun aktif. Untuk akses detail atau perubahan status jadwal milik penghuni lain, kembalikan `404`.
+Pengelola dapat melihat semua jadwal. Daftar penghuni disaring berdasarkan `id_penghuni` dari akun aktif. Detail jadwal milik penghuni lain mengembalikan `404`.
 
 Respons daftar, detail, pembuatan, pembaruan, dan perubahan status mencantumkan ringkasan objek `penghuni`, `tugas`, dan `pengelola` seperti pada contoh JSON.
 
-### Bukti piket dan verifikasi
+### Bukti piket
 
 | Metode dan path | Akses | Request | Sukses |
 | --- | --- | --- | --- |
 | `POST /api/jadwal/{id}/bukti` | Penghuni pemilik | Multipart dengan satu file `bukti_foto` | `201`, jadwal berstatus `menunggu_verifikasi` |
 | `GET /api/jadwal/{id}/bukti` | Penghuni pemilik atau pengelola | — | `200`, foto biner `image/jpeg` atau `image/png` |
-| `PATCH /api/jadwal/{id}/verifikasi` | Pengelola | `keputusan` (`setujui` atau `tolak`), `versi_bukti`, dan `catatan_verifikasi` | `200`, jadwal berstatus `selesai` atau `ditolak` |
+| `PATCH /api/jadwal/{id}/verifikasi` | Pengelola | `keputusan` (`setujui` atau `tolak`), `versi_bukti`, `catatan_verifikasi` | `200`, jadwal berstatus `selesai` atau `ditolak` |
 
-- Unggah satu foto JPG, JPEG, atau PNG hingga 2 MB (2048 KiB atau 2.097.152 byte). Server memeriksa MIME dan tipe gambar aktual. Unggah tersedia dari `belum_dikerjakan`, `sedang_dikerjakan`, atau `ditolak`. Pengiriman ulang mengganti foto lama dan mengosongkan hasil verifikasi sebelumnya.
-- Pengelola memverifikasi jadwal berstatus `menunggu_verifikasi`. Penolakan wajib disertai catatan. Catatan persetujuan opsional. Panjang maksimal 500 karakter. Server menetapkan `verified_by` dan `verified_at`.
-- Respons jadwal mengembalikan `bukti_foto` sebagai URL API relatif atau null. Jika foto tersedia, respons menyertakan `versi_bukti`. Kirim versi dari foto yang diperiksa saat memverifikasi. Versi usang, file yang hilang saat verifikasi, atau transisi di luar alur mengembalikan `409`.
-- Akses foto jadwal orang lain oleh penghuni atau foto yang tidak tersedia mengembalikan `404`. Respons foto memakai `Cache-Control: private, no-store`. Agenda bersama menampilkan status tanpa foto dan catatan verifikasi.
+- Unggah satu foto JPG, JPEG, atau PNG hingga 2 MB (2048 KiB atau 2.097.152 byte). Server memeriksa MIME dan tipe gambar aktual. Penghuni dapat langsung mengunggah saat statusnya `belum_dikerjakan` pada periode Senin–Minggu WIB. Jika statusnya `ditolak`, penghuni dapat mengirim ulang setelah periode berakhir. Unggahan pertama di luar periode dan unggahan saat bukti masih menunggu verifikasi atau sudah disetujui mengembalikan `409`.
+- Pengelola memverifikasi bukti berstatus `menunggu_verifikasi` dengan `versi_bukti` dari respons jadwal. Bukti tidak tersedia, versi kedaluwarsa, atau status yang sudah berubah mengembalikan `409`. Catatan maksimal 500 karakter dan wajib diisi saat menolak. Pemilik jadwal dapat membaca catatan penolakan dari `catatan_verifikasi`.
+- Respons jadwal mengembalikan `bukti_foto` sebagai URL API relatif atau null. `versi_bukti` disertakan jika ada bukti. Akses foto jadwal orang lain oleh penghuni atau foto yang tidak tersedia mengembalikan `404`. Respons foto memakai `Cache-Control: private, no-store`. Agenda bersama hanya menampilkan ringkasan jadwal.
+- Jadwal lama `sedang_dikerjakan` dibaca sebagai `belum_dikerjakan` dan disimpan dengan status tersebut saat jadwal diperbarui. Bukti lama tetap dapat dibuka sesuai hak akses. [Penyimpanan dan kompatibilitas](ARCHITECTURE.md#bukti-piket)
 
 ## Kode HTTP
 

@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Resources\JadwalPresenter;
 use App\Services\BuktiPiketService;
 use App\Services\JsonStorageService;
+use App\Services\PeriodePiket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class JadwalController extends ApiController
@@ -61,8 +61,11 @@ class JadwalController extends ApiController
             function (array $record, array $documents) use ($request): array {
                 $attributes = $this->attributes($request, $documents);
                 if ($record['bukti_foto'] !== null) {
+                    if ($attributes['tanggal_piket'] === PeriodePiket::awal($record['tanggal_piket'])->toDateString()) {
+                        $attributes['tanggal_piket'] = $record['tanggal_piket'];
+                    }
                     abort_if(array_diff_assoc($attributes, $record) !== [],
-                        409, 'Jadwal dengan bukti piket tidak dapat dipindahkan atau diubah tugas dan tanggalnya.');
+                        409, 'Penghuni, tugas, dan periode jadwal yang sudah memiliki bukti tidak dapat diubah.');
                 }
 
                 return $attributes;
@@ -87,37 +90,16 @@ class JadwalController extends ApiController
         return $this->respond('Jadwal piket berhasil dihapus.');
     }
 
-    public function updateStatus(Request $request, string $id): JsonResponse
-    {
-        $user = $request->attributes->get('piket_user');
-        $jadwal = $this->storage->update('jadwal', $this->recordId($id), function (array $record) use ($request, $user): ?array {
-            if (! $this->canAccess($record, $user)) {
-                return null;
-            }
-
-            $status = $this->payload($request, [
-                'status_pengerjaan' => ['required', 'string', Rule::in(JsonStorageService::WORK_STATUSES)],
-            ], ['status_pengerjaan' => 'Status pengerjaan'], strict: true);
-            abort_unless(in_array($record['status_pengerjaan'], JsonStorageService::WORK_STATUSES, true),
-                409, 'Status bukti piket hanya dapat diubah melalui alur unggah dan verifikasi.');
-
-            return $status;
-        }, $this->present(...));
-        abort_if($jadwal === null, 404);
-
-        return $this->respond('Status jadwal piket berhasil diperbarui.', $jadwal);
-    }
-
     private function attributes(Request $request, array $documents): array
     {
         $data = $this->payload($request, [
             'id_penghuni' => ['required', 'integer:strict', 'min:1'],
             'id_tugas' => ['required', 'integer:strict', 'min:1'],
-            'tanggal_piket' => ['required', 'string', 'date_format:Y-m-d'],
+            'tanggal_piket' => ['required', 'string', 'date_format:Y-m-d', 'after_or_equal:0001-01-01'],
         ], [
             'id_penghuni' => 'ID penghuni',
             'id_tugas' => 'ID tugas',
-            'tanggal_piket' => 'Tanggal piket',
+            'tanggal_piket' => 'Periode piket',
         ], strict: true);
 
         $errors = [];
@@ -130,6 +112,8 @@ class JadwalController extends ApiController
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
+
+        $data['tanggal_piket'] = PeriodePiket::awal($data['tanggal_piket'])->toDateString();
 
         return $data;
     }

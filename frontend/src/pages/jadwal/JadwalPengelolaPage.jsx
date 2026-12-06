@@ -7,9 +7,10 @@ import Card from '../../components/ui/Card.jsx'
 import Input from '../../components/ui/Input.jsx'
 import Table from '../../components/ui/Table.jsx'
 import { jadwalService } from '../../services/jadwalService.js'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 import { awalMinggu, geserTanggal, tanggalJakarta, tanggalMaksimum, tanggalMinimum } from '../../utils/mingguPiket.js'
 import JadwalDialog from './JadwalDialog.jsx'
+import PilihPeriodePiket from './PilihPeriodePiket.jsx'
 
 const columns = [
   ...jadwalColumns,
@@ -55,7 +56,6 @@ function JadwalActions({ schedule, openDialog }) {
 
 export default function JadwalPengelolaPage() {
   const [weekStart, setWeekStart] = useState(() => awalMinggu(tanggalJakarta()))
-  const [dateFilter, setDateFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [dialog, setDialog] = useState(null)
   const [version, setVersion] = useState(0)
@@ -68,14 +68,6 @@ export default function JadwalPengelolaPage() {
 
   function shiftWeek(days) {
     setWeekStart(geserTanggal(weekStart, days))
-    setDateFilter('')
-  }
-
-  function filterDate(event) {
-    const date = event.target.value
-    if (!event.target.validity.valid) return
-    setDateFilter(date)
-    if (date) setWeekStart(awalMinggu(date))
   }
 
   function refresh(message = '', savedDate) {
@@ -84,7 +76,6 @@ export default function JadwalPengelolaPage() {
     setVersion((current) => current + 1)
     if (savedDate) {
       setWeekStart(awalMinggu(savedDate))
-      setDateFilter('')
       setStatusFilter('')
     }
   }
@@ -100,18 +91,15 @@ export default function JadwalPengelolaPage() {
             <ChevronRight size={17} aria-hidden="true" />
           </Button>
           <h2 className="text-sm font-semibold sm:text-base">
-            {formatTanggal(weekStart)} – {formatTanggal(weekEnd)} WIB
+            {formatPeriode(weekStart)} WIB
           </h2>
         </div>
         <Button onClick={() => setDialog({ type: 'create' })}>
           <Plus size={17} aria-hidden="true" /> Tambah jadwal
         </Button>
       </div>
-      <div className="grid gap-3 sm:max-w-lg sm:grid-cols-2">
-        <Input
-          type="date" label="Filter tanggal" value={dateFilter} onChange={filterDate}
-          min={tanggalMinimum} max={tanggalMaksimum}
-        />
+      <div className="grid gap-3 sm:max-w-xl sm:grid-cols-[2fr_1fr] [&_button[popovertarget]]:h-12 [&_button[popovertarget]]:whitespace-nowrap [&_select]:h-12 max-sm:[&_button[popovertarget]]:px-2 max-[380px]:[&_button[popovertarget]]:text-xs">
+        <PilihPeriodePiket label="Filter periode" value={weekStart} onChange={setWeekStart} />
         <Input as="select" label="Filter status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
           <option value="">Semua status</option>
           {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -122,14 +110,13 @@ export default function JadwalPengelolaPage() {
         {(schedules) => {
           const rows = schedules.filter(({ tanggal_piket, status_pengerjaan }) =>
             tanggal_piket >= weekStart && tanggal_piket <= weekEnd &&
-            (!dateFilter || tanggal_piket === dateFilter) &&
             (!statusFilter || status_pengerjaan === statusFilter))
             .sort((first, second) => first.tanggal_piket.localeCompare(second.tanggal_piket))
 
           if (rows.length === 0) {
             return (
               <p className="py-4 text-sm text-zinc-600">
-                {dateFilter || statusFilter ? 'Tidak ada jadwal yang cocok dengan filter.' : 'Belum ada jadwal piket pada minggu ini.'}
+                {statusFilter ? 'Tidak ada jadwal yang cocok dengan filter.' : 'Belum ada jadwal piket pada minggu ini.'}
               </p>
             )
           }
@@ -139,7 +126,7 @@ export default function JadwalPengelolaPage() {
       </ApiPreview>
       <JadwalDialog
         dialog={dialog}
-        defaultDate={dateFilter || weekStart}
+        weekStart={weekStart}
         onClose={() => setDialog(null)}
         onChanged={refresh}
       />

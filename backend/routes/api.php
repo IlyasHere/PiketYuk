@@ -30,7 +30,6 @@ Route::middleware('piket.session')->group(function (): void {
     Route::get('/tugas/{id}', [TugasController::class, 'show']);
     Route::get('/jadwal', [JadwalController::class, 'index']);
     Route::get('/jadwal/{id}', [JadwalController::class, 'show']);
-    Route::patch('/jadwal/{id}/status', [JadwalController::class, 'updateStatus']);
     Route::get('/jadwal/{id}/bukti', [BuktiPiketController::class, 'show']);
     Route::post('/jadwal/{id}/bukti', [BuktiPiketController::class, 'store'])->middleware('piket.role:penghuni');
 

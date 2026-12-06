@@ -26,3 +26,16 @@ export function awalMinggu(date) {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay()
   return geserTanggal(date, -((day + 6) % 7))
 }
+
+export function geserBulan(date, months) {
+  const calendarDate = new Date(`${date}T00:00:00Z`)
+  const day = calendarDate.getUTCDate()
+  calendarDate.setUTCMonth(calendarDate.getUTCMonth() + months, 1)
+  if (calendarDate.getUTCFullYear() < 1) return tanggalMinimum
+  if (calendarDate.getUTCFullYear() > 9999) return tanggalMaksimum
+
+  const last = new Date(calendarDate)
+  last.setUTCMonth(last.getUTCMonth() + 1, 0)
+  calendarDate.setUTCDate(Math.min(day, last.getUTCDate()))
+  return calendarDate.toISOString().split('T')[0]
+}

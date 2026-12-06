@@ -2,7 +2,7 @@ import { CalendarDays, ClipboardList, History } from 'lucide-react'
 import { Link } from 'react-router'
 import { statusLabels } from '../../components/common/jadwalColumns.jsx'
 import Card from '../../components/ui/Card.jsx'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 import JadwalPribadiList from '../jadwal/JadwalPribadiList.jsx'
 
 const links = [
@@ -19,7 +19,7 @@ export default function DashboardPenghuni({ data }) {
 
   return (
     <>
-      <p className="text-sm text-zinc-600">{formatTanggal(data.periode.mulai)} – {formatTanggal(data.periode.akhir)} WIB</p>
+      <p className="text-sm text-zinc-600">{formatPeriode(data.periode.mulai)} WIB</p>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         {statistics.map(([label, value]) => (
           <Card key={label}>

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\JadwalPresenter;
 use App\Services\BuktiPiketService;
 use App\Services\JsonStorageService;
+use App\Services\PeriodePiket;
+use App\Services\StatusPiket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -60,8 +62,12 @@ class BuktiPiketController extends ApiController
                 if ($record['id_penghuni'] !== $idPenghuni) {
                     return null;
                 }
-                abort_unless(in_array($record['status_pengerjaan'], [...JsonStorageService::WORK_STATUSES, 'ditolak'], true),
-                    409, 'Bukti baru dapat dikirim untuk jadwal yang belum diserahkan atau yang ditolak.');
+                $status = StatusPiket::dariJadwal($record);
+                abort_unless(in_array($status, [StatusPiket::BELUM_DIKERJAKAN, StatusPiket::DITOLAK], true),
+                    409, 'Bukti baru hanya dapat dikirim untuk piket yang belum dikerjakan atau bukti yang ditolak.');
+                if ($status === StatusPiket::BELUM_DIKERJAKAN) {
+                    PeriodePiket::pastikanAktif($record['tanggal_piket']);
+                }
 
                 $file = Validator::make($request->all(), [
                     'bukti_foto' => ['bail', 'required', 'file', 'max:2048', 'mimetypes:image/jpeg,image/png'],
@@ -79,7 +85,7 @@ class BuktiPiketController extends ApiController
 
                 return [
                     'bukti_foto' => $newPath,
-                    'status_pengerjaan' => 'menunggu_verifikasi',
+                    'status_pengerjaan' => StatusPiket::MENUNGGU_VERIFIKASI,
                     'submitted_at' => Carbon::now('UTC')->toIso8601ZuluString(),
                     'verified_at' => null,
                     'verified_by' => null,
@@ -94,7 +100,7 @@ class BuktiPiketController extends ApiController
         abort_if($jadwal === null, 404);
         $this->bukti->remove($idJadwal, $oldPath);
 
-        return $this->respond('Bukti piket berhasil dikirim untuk verifikasi.', $jadwal, 201);
+        return $this->respond('Foto bukti berhasil dikirim. Menunggu verifikasi pengelola.', $jadwal, 201);
     }
 
     public function verify(Request $request, string $id): JsonResponse
@@ -102,7 +108,8 @@ class BuktiPiketController extends ApiController
         $idJadwal = $this->recordId($id);
         $idPengelola = $request->attributes->get('piket_user')['id_user'];
         $jadwal = $this->storage->update('jadwal', $idJadwal, function (array $record) use ($request, $idJadwal, $idPengelola): array {
-            abort_unless($record['status_pengerjaan'] === 'menunggu_verifikasi', 409, 'Jadwal ini tidak sedang menunggu verifikasi.');
+            abort_unless($record['status_pengerjaan'] === StatusPiket::MENUNGGU_VERIFIKASI,
+                409, 'Jadwal ini tidak sedang menunggu verifikasi.');
 
             $data = $this->payload($request, [
                 'keputusan' => ['required', 'string', 'in:setujui,tolak'],
@@ -118,7 +125,7 @@ class BuktiPiketController extends ApiController
                 409, 'Bukti telah berubah. Muat ulang jadwal sebelum memverifikasi.');
 
             return [
-                'status_pengerjaan' => $data['keputusan'] === 'setujui' ? 'selesai' : 'ditolak',
+                'status_pengerjaan' => $data['keputusan'] === 'setujui' ? StatusPiket::SELESAI : StatusPiket::DITOLAK,
                 'verified_by' => $idPengelola,
                 'verified_at' => Carbon::now('UTC')->toIso8601ZuluString(),
                 'catatan_verifikasi' => $data['catatan_verifikasi'] ?? null,

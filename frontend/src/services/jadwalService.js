@@ -6,7 +6,6 @@ export const jadwalService = {
   create: (data) => apiClient.post('/jadwal', data),
   update: (id, data) => apiClient.put(`/jadwal/${id}`, data),
   remove: (id) => apiClient.delete(`/jadwal/${id}`),
-  updateStatus: (id, status) => apiClient.patch(`/jadwal/${id}/status`, { status_pengerjaan: status }),
   uploadEvidence: (id, photo) => {
     const data = new FormData()
     data.append('bukti_foto', photo)

@@ -1,16 +1,15 @@
 import Badge from '../ui/Badge.jsx'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 
 export const statusLabels = {
   belum_dikerjakan: 'Belum dikerjakan',
-  sedang_dikerjakan: 'Sedang dikerjakan',
   menunggu_verifikasi: 'Menunggu verifikasi',
-  selesai: 'Selesai',
   ditolak: 'Ditolak',
+  selesai: 'Selesai',
 }
 
 export const jadwalColumns = [
-  { key: 'tanggal_piket', label: 'Tanggal', render: ({ tanggal_piket }) => formatTanggal(tanggal_piket) },
+  { key: 'tanggal_piket', label: 'Periode Piket', render: ({ tanggal_piket }) => formatPeriode(tanggal_piket) },
   { key: 'tugas', label: 'Tugas', render: ({ tugas }) => tugas.nama_tugas },
   { key: 'penghuni', label: 'Penghuni', render: ({ penghuni }) => penghuni.nama_penghuni },
   {

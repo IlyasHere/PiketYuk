@@ -5,7 +5,7 @@ import { statusLabels } from '../../components/common/jadwalColumns.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Input from '../../components/ui/Input.jsx'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 
 export default function BuktiJadwal({ schedule, pending, error, clearError, onDecide, onReload }) {
   const [photoReady, setPhotoReady] = useState(false)
@@ -38,7 +38,7 @@ export default function BuktiJadwal({ schedule, pending, error, clearError, onDe
     <div className="space-y-4" aria-busy={pending}>
       <div className="space-y-1 text-sm">
         <p className="wrap-anywhere font-medium">{schedule.tugas.nama_tugas} · {schedule.tugas.lokasi_tugas}</p>
-        <p className="wrap-anywhere text-zinc-600">{schedule.penghuni.nama_penghuni} · {formatTanggal(schedule.tanggal_piket)}</p>
+        <p className="wrap-anywhere text-zinc-600">{schedule.penghuni.nama_penghuni} · {formatPeriode(schedule.tanggal_piket)}</p>
         <Badge>{statusLabels[schedule.status_pengerjaan]}</Badge>
       </div>
       <BuktiPrivat scheduleId={schedule.id_jadwal} onReady={setPhotoReady} />

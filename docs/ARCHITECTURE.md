@@ -110,7 +110,7 @@ erDiagram
         string bukti_foto "path privat, nullable"
         datetime submitted_at "nullable"
         datetime verified_at "nullable"
-        int verified_by FK "nullable, role pengelola"
+        int verified_by FK "nullable"
         string catatan_verifikasi "nullable"
         datetime created_at
         datetime updated_at
@@ -124,8 +124,8 @@ erDiagram
 | `users.json` | Email dinormalisasi dengan trim dan huruf kecil sebelum diperiksa keunikannya. Kata sandi memakai Laravel Hash dan dikeluarkan dari respons API. `id_penghuni` wajib null untuk pengelola. Akun penghuni wajib memiliki FK penghuni yang valid dan unik. |
 | `penghuni.json` | Nama penghuni, nomor kamar, dan nomor telepon berupa string. Format string mempertahankan nol awal. |
 | `tugas.json` | Nama, deskripsi, dan lokasi tugas berupa string. |
-| `jadwal.json` | FK penghuni dan tugas wajib valid. `created_by` diambil dari akun pengelola saat pembuatan. Tanggal lokal kos memakai `YYYY-MM-DD` di zona `Asia/Jakarta`. Statusnya `belum_dikerjakan`, `sedang_dikerjakan`, `menunggu_verifikasi`, `selesai`, atau `ditolak`. |
-| Bukti pada `jadwal.json` | `bukti_foto` menyimpan path relatif pada disk privat dan `submitted_at` mencatat waktu unggah. `verified_by` merujuk ke pengelola yang memberi keputusan, `verified_at` mencatat waktunya, dan `catatan_verifikasi` wajib saat penolakan. Kelima field bernilai null pada jadwal baru. |
+| `jadwal.json` | FK penghuni dan tugas wajib valid. `created_by` diambil dari akun pengelola saat pembuatan. API menyimpan awal periode (Senin) ke field `tanggal_piket` dalam format `YYYY-MM-DD` di zona `Asia/Jakarta`. Tanggal lama dipetakan ke periode Senin–Minggu. Status piket meliputi `belum_dikerjakan`, `menunggu_verifikasi`, `ditolak`, dan `selesai`. |
+| Bukti pada `jadwal.json` | `bukti_foto` menyimpan path relatif pada disk privat dan `submitted_at` mencatat waktu unggah. `verified_by` dan `verified_at` mencatat pengelola dan waktu keputusan. `catatan_verifikasi` menyimpan alasan penolakan. |
 
 ID merupakan integer positif yang unik per entitas dan tidak berubah atau digunakan ulang. Timestamp dibuat server dalam ISO 8601 UTC. Hapus penghuni hanya jika tidak terhubung dengan akun maupun jadwal. Hapus tugas hanya jika tidak dipakai jadwal. Penghapusan akun berada di luar API fase awal.
 
@@ -143,9 +143,10 @@ ID merupakan integer positif yang unik per entitas dan tidak berubah atau diguna
 ## Bukti piket
 
 - Simpan foto di disk lokal Laravel pada `storage/app/private/bukti-piket/{id_jadwal}/` dengan nama acak dan ekstensi dari tipe aktual. Akses file lewat endpoint yang memeriksa sesi, role, dan kepemilikan. Path penyimpanan tetap internal.
-- Unggahan dan keputusan memeriksa status di bawah exclusive lock. Saat mengganti bukti yang ditolak, simpan foto baru, commit path ke JSON, lalu hapus foto lama. Jika commit gagal, foto baru dibersihkan. Penghapusan jadwal mengambil path di bawah lock dan menghapus foto setelah commit.
+- Unggahan memeriksa kepemilikan, status, dan periode di bawah exclusive lock. Path, waktu unggah, dan status `menunggu_verifikasi` tersimpan dalam satu penulisan JSON. Jika penulisan gagal, foto baru dibersihkan. Setelah pengiriman ulang untuk jadwal `ditolak` berhasil disimpan, foto sebelumnya dihapus. Penghapusan jadwal juga membersihkan foto setelah penulisan berhasil.
+- Verifikasi memeriksa status, ketersediaan file, dan versi bukti di bawah exclusive lock. Persetujuan pengelola mengubah status menjadi `selesai`. Penolakan menyimpan alasan dan memungkinkan pengiriman ulang, termasuk setelah periode berakhir.
 - Foto dan JSON memakai operasi file terpisah. Jika proses terhenti di sela operasi, foto yang tidak dirujuk bisa tertinggal di penyimpanan privat. Kegagalan penghapusan dicatat di log. Cadangkan foto dan JSON bersama.
-- Saat membaca jadwal versi lama, field baru yang hilang diperlakukan sebagai null. Status selesai yang tercatat sebelum Phase 3C tetap muncul di riwayat dan statistik. Data baru menyelesaikan jadwal lewat persetujuan.
+- `sedang_dikerjakan` pada jadwal lama dibaca sebagai `belum_dikerjakan` dan disimpan dengan status tersebut saat jadwal diperbarui. `menunggu_verifikasi`, `ditolak`, dan `selesai` tetap berlaku sesuai catatan, termasuk jadwal lama yang selesai sebelum metadata verifikasi tersedia. Bukti yang tercatat tetap tersedia sesuai hak akses. Field bukti yang belum ada pada jadwal lama dibaca sebagai null.
 
 ## Registrasi dan sesi
 

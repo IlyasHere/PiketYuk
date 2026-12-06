@@ -22,7 +22,7 @@
             "id_tugas": 2,
             "created_by": 1,
             "tanggal_piket": "2026-11-24",
-            "status_pengerjaan": "sedang_dikerjakan",
+            "status_pengerjaan": "belum_dikerjakan",
             "bukti_foto": null,
             "submitted_at": null,
             "verified_at": null,

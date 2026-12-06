@@ -29,11 +29,13 @@ class DashboardApiTest extends CrudApiTestCase
             ->assertJsonPath('data.total_penghuni', 4)
             ->assertJsonPath('data.total_tugas', 2)
             ->assertJsonPath('data.total_jadwal', 3)
-            ->assertJsonPath('data.total_belum_dikerjakan', 1)
-            ->assertJsonPath('data.total_sedang_dikerjakan', 1)
+            ->assertJsonPath('data.total_belum_dikerjakan', 2)
+            ->assertJsonMissingPath('data.total_sedang_dikerjakan')
+            ->assertJsonPath('data.total_menunggu_verifikasi', 0)
+            ->assertJsonPath('data.total_ditolak', 0)
             ->assertJsonPath('data.total_selesai', 1)
             ->assertJsonPath('data.persentase_penyelesaian', 33.33)
-            ->assertJsonPath('data.jadwal_hari_ini.0.tugas.lokasi_tugas', 'Lorong lantai satu')
+            ->assertJsonPath('data.jadwal_hari_ini.0.tugas.lokasi_tugas', 'Dapur bersama')
             ->assertJsonCount(1, 'data.penghuni_belum_terjadwal')
             ->assertJsonPath('data.penghuni_belum_terjadwal.0.id_penghuni', $fourth)
             ->assertJsonPath('data.penghuni_belum_terjadwal.0.nama_penghuni', 'Budi Contoh')
@@ -44,7 +46,7 @@ class DashboardApiTest extends CrudApiTestCase
             ->assertJsonMissingPath('data.jadwal_hari_ini.0.penghuni.nomor_telepon');
 
         $this->assertSame([$monday, $mondaySecond, $sunday], array_column($response->json('data.jadwal_minggu_ini'), 'id_jadwal'));
-        $this->assertSame([$monday, $mondaySecond], array_column($response->json('data.jadwal_hari_ini'), 'id_jadwal'));
+        $this->assertSame([$mondaySecond, $sunday], array_column($response->json('data.jadwal_hari_ini'), 'id_jadwal'));
         $this->assertSame($before, file_get_contents($this->dataDirectory.'/jadwal.json'));
     }
 
@@ -59,7 +61,8 @@ class DashboardApiTest extends CrudApiTestCase
 
         $response = $this->getJson('/api/dashboard?id_penghuni=2')->assertOk()
             ->assertJsonPath('data.total_jadwal', 1)
-            ->assertJsonPath('data.total_sedang_dikerjakan', 1)
+            ->assertJsonPath('data.total_belum_dikerjakan', 1)
+            ->assertJsonMissingPath('data.total_sedang_dikerjakan')
             ->assertJsonPath('data.total_selesai', 0)
             ->assertJsonCount(1, 'data.jadwal_pribadi_minggu_ini')
             ->assertJsonPath('data.jadwal_pribadi_minggu_ini.0.id_jadwal', $personal)
@@ -70,7 +73,7 @@ class DashboardApiTest extends CrudApiTestCase
             ->assertJsonPath('data.jadwal_bersama', [
                 [
                     'tanggal_piket' => '2026-12-09',
-                    'status_pengerjaan' => 'sedang_dikerjakan',
+                    'status_pengerjaan' => 'belum_dikerjakan',
                     'tugas' => ['id_tugas' => 2, 'nama_tugas' => 'Bersihkan dapur', 'lokasi_tugas' => 'Dapur bersama'],
                 ],
                 [
@@ -80,8 +83,12 @@ class DashboardApiTest extends CrudApiTestCase
                 ],
             ]);
 
-        $this->assertSame([$personal, 1], array_column($response->json('data.riwayat_piket'), 'id_jadwal'));
+        $this->assertSame([1], array_column($response->json('data.riwayat_piket'), 'id_jadwal'));
         $this->getJson('/api/jadwal/'.$shared)->assertNotFound();
+
+        $this->travelTo(Carbon::parse('2026-12-13 17:00:00', 'UTC'));
+        $history = $this->getJson('/api/dashboard')->assertOk()->json('data.riwayat_piket');
+        $this->assertSame([$personal, 1], array_column($history, 'id_jadwal'));
     }
 
     public function test_empty_dashboard_lists_and_counts_are_returned_for_both_roles(): void
@@ -106,7 +113,9 @@ class DashboardApiTest extends CrudApiTestCase
             ->assertJsonPath('data.total_tugas', 0)
             ->assertJsonPath('data.total_jadwal', 0)
             ->assertJsonPath('data.total_belum_dikerjakan', 0)
-            ->assertJsonPath('data.total_sedang_dikerjakan', 0)
+            ->assertJsonMissingPath('data.total_sedang_dikerjakan')
+            ->assertJsonPath('data.total_menunggu_verifikasi', 0)
+            ->assertJsonPath('data.total_ditolak', 0)
             ->assertJsonPath('data.total_selesai', 0)
             ->assertJsonPath('data.persentase_penyelesaian', 0)
             ->assertJsonPath('data.jadwal_hari_ini', [])

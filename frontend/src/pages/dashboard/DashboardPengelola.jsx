@@ -2,7 +2,7 @@ import { CalendarDays, CircleCheck, ClipboardList, Image, Users } from 'lucide-r
 import { jadwalColumns, penghuniColumns } from '../../components/common/jadwalColumns.jsx'
 import Card from '../../components/ui/Card.jsx'
 import Table from '../../components/ui/Table.jsx'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 
 const percentFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 })
 
@@ -27,7 +27,7 @@ export default function DashboardPengelola({ data }) {
 
   return (
     <>
-      <p className="text-sm text-zinc-600">{formatTanggal(data.periode.mulai)} – {formatTanggal(data.periode.akhir)}</p>
+      <p className="text-sm text-zinc-600">{formatPeriode(data.periode.mulai)} WIB</p>
 
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {metrics.map(({ label, value, icon: Icon }) => (
@@ -65,11 +65,11 @@ export default function DashboardPengelola({ data }) {
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <DashboardTable
-          title="Jadwal hari ini"
+          title="Piket yang bisa dikerjakan"
           rows={data.jadwal_hari_ini}
           columns={jadwalColumns}
           rowKey="id_jadwal"
-          emptyMessage="Tidak ada jadwal piket hari ini."
+          emptyMessage="Tidak ada piket yang bisa dikerjakan minggu ini."
         />
         <DashboardTable
           title="Penghuni belum terjadwal"

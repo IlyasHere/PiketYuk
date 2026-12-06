@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Support\Arr;
 use Symfony\Component\Process\Process;
 
 class JadwalApiTest extends CrudApiTestCase
@@ -25,15 +26,14 @@ class JadwalApiTest extends CrudApiTestCase
             ->json('data');
         $url = '/api/jadwal/'.$created['id_jadwal'];
         $stored = $this->storage->find('jadwal', $created['id_jadwal']);
-        $this->assertSame($stored, array_diff_key($created, array_flip(['penghuni', 'tugas', 'pengelola'])));
+        $this->assertSame($stored, Arr::except($created, ['penghuni', 'tugas', 'pengelola']));
 
         $this->getJson($url)->assertOk()->assertJsonPath('data.tugas.id_tugas', 2);
-        $this->patchJson($url.'/status', ['status_pengerjaan' => 'sedang_dikerjakan'])->assertOk();
         $this->putJson($url, ['id_tugas' => 1] + self::VALID)->assertOk()
             ->assertJsonPath('data.id_tugas', 1)->assertJsonPath('data.tugas.id_tugas', 1)
             ->assertJsonPath('data.created_by', $created['created_by'])
             ->assertJsonPath('data.created_at', $created['created_at'])
-            ->assertJsonPath('data.status_pengerjaan', 'sedang_dikerjakan');
+            ->assertJsonPath('data.status_pengerjaan', 'belum_dikerjakan');
         $this->deleteJson($url)->assertOk()->assertJsonPath('data', null);
         $this->getJson($url)->assertNotFound();
         $this->assertCount(2, $this->storage->all('jadwal'));
@@ -43,6 +43,8 @@ class JadwalApiTest extends CrudApiTestCase
     {
         $this->asPengelola();
         $this->postJson('/api/jadwal', ['tanggal_piket' => '2026-02-30'] + self::VALID)
+            ->assertUnprocessable()->assertJsonValidationErrors('tanggal_piket');
+        $this->postJson('/api/jadwal', ['tanggal_piket' => '0000-01-01'] + self::VALID)
             ->assertUnprocessable()->assertJsonValidationErrors('tanggal_piket');
         $this->postJson('/api/jadwal', ['id_penghuni' => true, 'id_tugas' => '1'] + self::VALID)
             ->assertUnprocessable()->assertJsonValidationErrors(['id_penghuni', 'id_tugas']);
@@ -55,18 +57,19 @@ class JadwalApiTest extends CrudApiTestCase
             ->assertUnprocessable()->assertJsonValidationErrors(['created_by', 'status_pengerjaan']);
         $this->putJson('/api/jadwal/1', self::VALID + ['created_at' => '2026-01-01'])
             ->assertUnprocessable()->assertJsonValidationErrors('created_at');
+        $this->putJson('/api/jadwal/1', self::VALID + ['status_pengerjaan' => 'selesai', 'bukti_foto' => 'foto.png'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['status_pengerjaan', 'bukti_foto']);
         $this->getJson('/api/jadwal/999')->assertNotFound();
         $this->putJson('/api/jadwal/999', self::VALID)->assertNotFound();
-        $this->patchJson('/api/jadwal/999/status', ['status_pengerjaan' => 'selesai'])->assertNotFound();
         $this->deleteJson('/api/jadwal/999')->assertNotFound();
         $this->assertCount(2, $this->storage->all('jadwal'));
         $this->assertSame(1, $this->storage->find('jadwal', 1)['created_by']);
     }
 
-    public function test_resident_can_only_read_and_update_status_of_own_schedule(): void
+    public function test_resident_can_only_read_own_schedule(): void
     {
         $writes = [['POST', '/api/jadwal'], ['PUT', '/api/jadwal/1'], ['DELETE', '/api/jadwal/1']];
-        $protected = [['GET', '/api/jadwal'], ['GET', '/api/jadwal/1'], ['PATCH', '/api/jadwal/1/status']];
+        $protected = [['GET', '/api/jadwal'], ['GET', '/api/jadwal/1']];
         foreach ([...$writes, ...$protected] as [$method, $path]) {
             $this->json($method, $path)->assertUnauthorized();
         }
@@ -78,40 +81,22 @@ class JadwalApiTest extends CrudApiTestCase
         $this->getJson('/api/jadwal')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id_jadwal', 1);
         $this->getJson('/api/jadwal/1')->assertOk();
         $this->getJson('/api/jadwal/2')->assertNotFound();
-        $this->patchJson('/api/jadwal/2/status', ['status_pengerjaan' => 'selesai'])->assertNotFound();
-        $this->patchJson('/api/jadwal/2/status', [])->assertNotFound();
-
-        $before = $this->storage->find('jadwal', 1);
-        $this->patchJson('/api/jadwal/1/status', ['status_pengerjaan' => 'batal'])
-            ->assertUnprocessable()->assertJsonValidationErrors('status_pengerjaan');
-        $this->patchJson('/api/jadwal/1/status', ['status_pengerjaan' => 'selesai', 'tanggal_piket' => '2026-12-07'])
-            ->assertUnprocessable()->assertJsonValidationErrors('tanggal_piket');
-        $this->assertSame($before, $this->storage->find('jadwal', 1));
-
-        $this->patchJson('/api/jadwal/1/status', ['status_pengerjaan' => 'sedang_dikerjakan'])->assertOk()
-            ->assertJsonPath('data.status_pengerjaan', 'sedang_dikerjakan');
-        $after = $this->storage->find('jadwal', 1);
-        $this->assertEqualsCanonicalizing(['status_pengerjaan', 'updated_at'], array_keys(array_diff_assoc($after, $before)));
-
-        $this->patchJson('/api/jadwal/1/status', ['status_pengerjaan' => 'belum_dikerjakan'])->assertOk()
-            ->assertJsonPath('data.status_pengerjaan', 'belum_dikerjakan');
-        $this->assertSame('sedang_dikerjakan', $this->storage->find('jadwal', 2)['status_pengerjaan']);
     }
 
     public function test_duplicate_schedule_and_a_second_schedule_in_the_same_week_are_rejected(): void
     {
         $this->asPengelola();
         $this->postJson('/api/jadwal', ['id_tugas' => 1, 'tanggal_piket' => '2026-12-05'] + self::VALID)
-            ->assertConflict()->assertJsonPath('message', 'Jadwal untuk penghuni, tugas, dan tanggal tersebut sudah ada.');
+            ->assertConflict()->assertJsonPath('message', 'Jadwal untuk penghuni, tugas, dan periode tersebut sudah ada.');
         $this->postJson('/api/jadwal', ['tanggal_piket' => '2026-12-06'] + self::VALID)
             ->assertConflict()->assertJsonPath('message', 'Penghuni sudah memiliki jadwal piket pada minggu tersebut (Senin–Minggu).');
 
         $created = $this->postJson('/api/jadwal', self::VALID)->assertCreated()->json('data');
         $url = '/api/jadwal/'.$created['id_jadwal'];
         $this->putJson($url, ['tanggal_piket' => '2026-12-13'] + self::VALID)
-            ->assertOk()->assertJsonPath('data.tanggal_piket', '2026-12-13');
+            ->assertOk()->assertJsonPath('data.tanggal_piket', '2026-12-07');
         $this->putJson($url, ['tanggal_piket' => '2026-12-06'] + self::VALID)->assertConflict();
-        $this->assertSame('2026-12-13', $this->storage->find('jadwal', $created['id_jadwal'])['tanggal_piket']);
+        $this->assertSame('2026-12-07', $this->storage->find('jadwal', $created['id_jadwal'])['tanggal_piket']);
 
         $this->postJson('/api/jadwal', ['id_penghuni' => 2] + self::VALID)->assertCreated();
         $this->putJson($url, ['id_penghuni' => 2, 'tanggal_piket' => '2026-12-12'] + self::VALID)->assertConflict();
@@ -121,9 +106,44 @@ class JadwalApiTest extends CrudApiTestCase
     public function test_week_uses_monday_to_sunday_even_across_calendar_years(): void
     {
         $this->asPengelola();
-        $this->postJson('/api/jadwal', ['tanggal_piket' => '2026-12-31'] + self::VALID)->assertCreated();
+        $this->postJson('/api/jadwal', ['tanggal_piket' => '2026-12-31'] + self::VALID)
+            ->assertCreated()->assertJsonPath('data.tanggal_piket', '2026-12-28');
         $this->postJson('/api/jadwal', ['tanggal_piket' => '2027-01-03'] + self::VALID)->assertConflict();
         $this->postJson('/api/jadwal', ['tanggal_piket' => '2027-01-04'] + self::VALID)->assertCreated();
+    }
+
+    public function test_removed_start_endpoint_does_not_change_schedules(): void
+    {
+        $url = '/api/jadwal/1';
+        $before = $this->storage->find('jadwal', 1);
+
+        $this->asPenghuni();
+        $this->patchJson($url.'/status', ['status_pengerjaan' => 'selesai'])->assertNotFound();
+
+        $this->asPengelola();
+        $this->patchJson($url.'/status', ['status_pengerjaan' => 'selesai'])->assertNotFound();
+        $this->assertSame($before, $this->storage->find('jadwal', 1));
+    }
+
+    public function test_legacy_work_in_progress_is_read_as_unfinished_and_normalized_on_update(): void
+    {
+        $legacy = $this->storage->update('jadwal', 2, ['status_pengerjaan' => 'sedang_dikerjakan']);
+        $other = $this->storage->find('jadwal', 1);
+        $this->asPengelola();
+
+        $this->getJson('/api/jadwal/2')->assertOk()->assertJsonPath('data.status_pengerjaan', 'belum_dikerjakan');
+        $this->assertSame($legacy, $this->storage->find('jadwal', 2));
+
+        $this->putJson('/api/jadwal/2', [
+            'id_penghuni' => 2, 'id_tugas' => 2, 'tanggal_piket' => '2026-11-24',
+        ])->assertOk()->assertJsonPath('data.status_pengerjaan', 'belum_dikerjakan');
+        $updated = $this->storage->find('jadwal', 2);
+        $this->assertSame('belum_dikerjakan', $updated['status_pengerjaan']);
+        $this->assertSame(
+            Arr::except($legacy, ['tanggal_piket', 'status_pengerjaan', 'updated_at']),
+            Arr::except($updated, ['tanggal_piket', 'status_pengerjaan', 'updated_at']),
+        );
+        $this->assertSame($other, $this->storage->find('jadwal', 1));
     }
 
     public function test_concurrent_writes_cannot_double_book_a_resident_in_one_week(): void

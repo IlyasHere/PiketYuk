@@ -166,6 +166,26 @@ Phase 4F selesai.
 
 Phase 5 selesai. [Skenario, hasil aktual, dan batas pengujian](TESTING.md).
 
+### Revisi periode piket
+
+- [x] Gunakan rentang Senin–Minggu WIB pada form, filter, tabel, dashboard, jadwal pribadi, dan riwayat. Simpan awal periode ke `tanggal_piket` saat membuat atau mengedit jadwal. Tafsirkan tanggal lama sesuai minggu asalnya tanpa migrasi JSON.
+- [x] Verifikasi batas pergantian minggu WIB, konflik satu jadwal per penghuni, riwayat setelah periode berakhir, dan penolakan aksi di luar periode. Uji persetujuan, penolakan, dan pengiriman ulang setelah periode berakhir.
+- [x] Uji di Edge dengan data sementara. Tambah, edit, filter, dan konflik periode lulus. Tampilan jadwal pribadi dan riwayat pada lebar 360 px serta pembacaan jadwal lama lulus.
+- [x] Jalankan `php artisan test`, `npm.cmd run lint`, dan `npm.cmd run build`. Backend lulus 48 tes dengan 933 asersi. Lint dan build lulus.
+
+### Kalender periode piket
+
+- [x] Ganti pilihan periode dengan kalender bulanan popover pada form tambah, edit, dan filter. Sorot satu minggu penuh dan tampilkan rentangnya setelah pemilihan.
+- [x] Uji di Edge memakai data sementara pada lebar 1440, 360, dan 320 px. Navigasi keyboard, penutupan popover, kembalinya fokus, bukaan periode tersimpan, dan pemilihan lintas bulan serta tahun lulus.
+- [x] Verifikasi aturan periode dan kompatibilitas jadwal lama melalui `php artisan test` dengan 48 tes dan 933 asersi. Lint dan production build lulus.
+
+### Penyederhanaan alur pengerjaan piket
+
+- [x] Hapus aksi Mulai Piket dan endpoint perubahan status. Jadwal, riwayat, dashboard, dan filter memakai Belum dikerjakan, Menunggu verifikasi, Ditolak, dan Selesai. Penghuni langsung mengirim bukti dan pengelola dapat menyetujui atau menolak dengan alasan.
+- [x] Uji kompatibilitas jadwal lama. `sedang_dikerjakan` dibaca sebagai `belum_dikerjakan` dan dinormalisasi saat record diperbarui. Pemeriksaan baca-saja tidak menemukan status tersebut pada data aktif. Hash JSON tetap sama dan foto privat jadwal Menunggu verifikasi tetap tersedia.
+- [x] Uji hak akses, verifikasi versi bukti, validasi foto, batas minggu WIB, pengiriman ulang setelah penolakan, penolakan unggahan ganda, pemulihan kegagalan simpan, dan akses bukti lama. Suite `php artisan test` lulus dengan 51 tes dan 966 asersi.
+- [x] Uji di Edge pada lebar 360 px untuk penghuni dan 1440 px untuk pengelola dengan data sementara. Penghuni mengganti pratinjau, mengirim bukti langsung, menerima alasan penolakan, mengirim ulang, dan melihat status Selesai setelah pengelola menyetujui bukti. Pengelola dapat memfilter empat status dan membuka foto privat. `npm.cmd run lint` dan `npm.cmd run build` lulus.
+
 ## Phase 6 — AWS Deployment
 
 - [ ] Siapkan EC2 Linux, konfigurasi server, Nginx, dan skrip Bash pemantauan.

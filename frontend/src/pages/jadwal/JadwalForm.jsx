@@ -5,7 +5,8 @@ import Button from '../../components/ui/Button.jsx'
 import Input from '../../components/ui/Input.jsx'
 import { penghuniService } from '../../services/penghuniService.js'
 import { tugasService } from '../../services/tugasService.js'
-import { tanggalMaksimum, tanggalMinimum } from '../../utils/mingguPiket.js'
+import { awalMinggu } from '../../utils/mingguPiket.js'
+import PilihPeriodePiket from './PilihPeriodePiket.jsx'
 
 function loadOptions(signal) {
   return Promise.all([penghuniService.list(signal), tugasService.list(signal)])
@@ -13,8 +14,9 @@ function loadOptions(signal) {
 
 const fieldNames = ['id_penghuni', 'id_tugas', 'tanggal_piket']
 
-function Fields({ residents, tasks, schedule, defaultDate, pending, error, clearError, onSave, onClose }) {
+function Fields({ residents, tasks, schedule, weekStart, pending, error, clearError, onSave, onClose }) {
   const [validation, setValidation] = useState({})
+  const [period, setPeriod] = useState(() => awalMinggu(schedule?.tanggal_piket ?? weekStart))
   const hasFieldErrors = fieldNames.some((name) => error?.fields?.[name])
 
   function fieldError(name) {
@@ -29,11 +31,10 @@ function Fields({ residents, tasks, schedule, defaultDate, pending, error, clear
     const data = new FormData(form)
     const tenantId = Number(data.get('id_penghuni'))
     const taskId = Number(data.get('id_tugas'))
-    const date = data.get('tanggal_piket')
     const errors = {}
     if (!residents.some(({ id_penghuni }) => id_penghuni === tenantId)) errors.id_penghuni = 'Pilih penghuni.'
     if (!tasks.some(({ id_tugas }) => id_tugas === taskId)) errors.id_tugas = 'Pilih tugas piket.'
-    if (!form.elements.namedItem('tanggal_piket').validity.valid) errors.tanggal_piket = 'Pilih tanggal piket yang valid.'
+    if (!period) errors.tanggal_piket = 'Pilih periode piket.'
 
     setValidation(errors)
     clearError()
@@ -42,17 +43,16 @@ function Fields({ residents, tasks, schedule, defaultDate, pending, error, clear
       form.elements.namedItem(first).focus()
       return
     }
-    onSave({ id_penghuni: tenantId, id_tugas: taskId, tanggal_piket: date })
+    onSave({ id_penghuni: tenantId, id_tugas: taskId, tanggal_piket: period })
   }
 
-  function edit(event) {
-    const { name } = event.target
+  function edit(name) {
     if (validation[name]) setValidation((current) => ({ ...current, [name]: undefined }))
     if (error) clearError()
   }
 
   return (
-    <form className="space-y-4" noValidate aria-busy={pending} onSubmit={submit} onChange={edit}>
+    <form className="space-y-4" noValidate aria-busy={pending} onSubmit={submit} onChange={(event) => edit(event.target.name)}>
       <Input
         as="select" name="id_penghuni" label="Penghuni" defaultValue={schedule?.id_penghuni ?? ''}
         error={fieldError('id_penghuni')} disabled={pending} required
@@ -71,9 +71,13 @@ function Fields({ residents, tasks, schedule, defaultDate, pending, error, clear
           <option key={id_tugas} value={id_tugas}>{nama_tugas} ({lokasi_tugas})</option>
         ))}
       </Input>
-      <Input
-        type="date" name="tanggal_piket" label="Tanggal piket" defaultValue={schedule?.tanggal_piket ?? defaultDate}
-        error={fieldError('tanggal_piket')} disabled={pending} min={tanggalMinimum} max={tanggalMaksimum} required
+      <PilihPeriodePiket
+        name="tanggal_piket" value={period}
+        onChange={(start) => {
+          setPeriod(start)
+          edit('tanggal_piket')
+        }}
+        error={fieldError('tanggal_piket')} disabled={pending}
       />
       <p className="text-sm text-zinc-600">Satu jadwal per penghuni dalam satu minggu (Senin–Minggu, WIB).</p>
       <ApiFeedback pending={pending} error={hasFieldErrors ? null : error} loadingText="Menyimpan jadwal…" />

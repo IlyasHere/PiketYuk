@@ -1,5 +1,7 @@
 # Hasil pengujian Phase 5
 
+Catatan ini mendokumentasikan alur yang diuji pada Phase 5. Hasil pengujian unggah langsung dan verifikasi setelah revisi tercatat pada [roadmap](TASKS.md#penyederhanaan-alur-pengerjaan-piket).
+
 Uji integrasi dijalankan pada 30 November 2026 dengan Edge 158, PHP 8.4.28, dan Node.js 25.9.0. Browser mengakses Laravel melalui proxy Vite pada loopback. Pengujian memakai akun dummy, JSON, sesi, cache, dan foto yang disimpan di direktori sementara. Pemeriksaan build juga memakai Vite Preview lokal.
 
 ## Alur aplikasi

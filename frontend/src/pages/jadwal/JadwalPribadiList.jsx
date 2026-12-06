@@ -1,7 +1,7 @@
 import { statusLabels } from '../../components/common/jadwalColumns.jsx'
 import Badge from '../../components/ui/Badge.jsx'
 import Card from '../../components/ui/Card.jsx'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 
 export default function JadwalPribadiList({ schedules, emptyMessage, renderActions }) {
   if (schedules.length === 0) {
@@ -20,9 +20,7 @@ export default function JadwalPribadiList({ schedules, emptyMessage, renderActio
               </div>
               <Badge>{statusLabels[schedule.status_pengerjaan]}</Badge>
             </div>
-            <time className="block text-sm text-zinc-600" dateTime={schedule.tanggal_piket}>
-              {formatTanggal(schedule.tanggal_piket)}
-            </time>
+            <p className="text-sm text-zinc-600">{formatPeriode(schedule.tanggal_piket)} WIB</p>
             {schedule.status_pengerjaan === 'ditolak' && schedule.catatan_verifikasi && (
               <div className="space-y-1 rounded-md bg-zinc-100 px-3 py-2 text-sm">
                 <p className="font-medium">Alasan penolakan</p>

@@ -3,7 +3,7 @@ import ApiFeedback from '../../components/common/ApiFeedback.jsx'
 import Button from '../../components/ui/Button.jsx'
 import Modal from '../../components/ui/Modal.jsx'
 import { jadwalService } from '../../services/jadwalService.js'
-import { formatTanggal } from '../../utils/formatTanggal.js'
+import { formatPeriode } from '../../utils/formatTanggal.js'
 import { useApiAction } from '../../utils/useApiAction.js'
 import BuktiJadwal from './BuktiJadwal.jsx'
 import JadwalForm from './JadwalForm.jsx'
@@ -15,7 +15,7 @@ const titles = {
   proof: 'Bukti piket',
 }
 
-export default function JadwalDialog({ dialog, defaultDate, onClose, onChanged }) {
+export default function JadwalDialog({ dialog, weekStart, onClose, onChanged }) {
   const { pending, error, run, clearError } = useApiAction()
   const schedule = dialog?.schedule
 
@@ -74,14 +74,14 @@ export default function JadwalDialog({ dialog, defaultDate, onClose, onChanged }
           </div>
           {(dialog.type === 'create' || dialog.type === 'edit') && (
             <JadwalForm
-              schedule={schedule} defaultDate={defaultDate} pending={pending} error={error}
+              schedule={schedule} weekStart={weekStart} pending={pending} error={error}
               clearError={clearError} onSave={save} onClose={close}
             />
           )}
           {dialog.type === 'remove' && (
             <div className="space-y-4" aria-busy={pending}>
               <p className="wrap-anywhere text-sm text-zinc-700">
-                Hapus jadwal <strong>{schedule.penghuni.nama_penghuni}</strong> pada {formatTanggal(schedule.tanggal_piket)}?
+                Hapus jadwal <strong>{schedule.penghuni.nama_penghuni}</strong> untuk periode {formatPeriode(schedule.tanggal_piket)}?
                 {schedule.bukti_foto && ' Foto bukti juga akan dihapus.'}
               </p>
               <ApiFeedback pending={pending} error={error} loadingText="Menghapus jadwal…" />

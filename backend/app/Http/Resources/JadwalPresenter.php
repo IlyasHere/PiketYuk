@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Services\BuktiPiketService;
+use App\Services\StatusPiket;
 use Illuminate\Support\Arr;
 
 class JadwalPresenter
@@ -20,6 +21,7 @@ class JadwalPresenter
 
     public function detail(array $jadwal): array
     {
+        $jadwal['status_pengerjaan'] = StatusPiket::dariJadwal($jadwal);
         if ($jadwal['bukti_foto'] !== null) {
             $jadwal['versi_bukti'] = BuktiPiketService::version($jadwal['bukti_foto']);
             $jadwal['bukti_foto'] = '/api/jadwal/'.$jadwal['id_jadwal'].'/bukti';
@@ -39,7 +41,9 @@ class JadwalPresenter
 
     public function bersama(array $jadwal): array
     {
-        return Arr::only($jadwal, ['tanggal_piket', 'status_pengerjaan']) + [
+        return [
+            'tanggal_piket' => $jadwal['tanggal_piket'],
+            'status_pengerjaan' => StatusPiket::dariJadwal($jadwal),
             'tugas' => Arr::only($this->tugas[$jadwal['id_tugas']], ['id_tugas', 'nama_tugas', 'lokasi_tugas']),
         ];
     }

@@ -17,10 +17,6 @@ use Throwable;
 
 class JsonStorageService
 {
-    public const WORK_STATUSES = ['belum_dikerjakan', 'sedang_dikerjakan'];
-
-    public const SCHEDULE_STATUSES = [...self::WORK_STATUSES, 'menunggu_verifikasi', 'selesai', 'ditolak'];
-
     private const EMPTY_EVIDENCE = [
         'bukti_foto' => null,
         'submitted_at' => null,
@@ -110,7 +106,7 @@ class JsonStorageService
 
             if ($entity === 'jadwal') {
                 $record = array_replace($record, self::EMPTY_EVIDENCE);
-                $record['status_pengerjaan'] = 'belum_dikerjakan';
+                $record['status_pengerjaan'] = StatusPiket::BELUM_DIKERJAKAN;
                 $this->validateScheduleWeek($record, $document['records']);
             }
 
@@ -148,12 +144,13 @@ class JsonStorageService
 
             if ($entity === 'jadwal') {
                 $managed['created_by'] = $record['created_by'];
+                $values += ['status_pengerjaan' => StatusPiket::dariJadwal($record)];
             }
 
             $updated = $this->normalize($entity, array_replace($record, $values, $managed));
             if ($entity === 'jadwal') {
-                if ($updated['status_pengerjaan'] === 'selesai' && $record['status_pengerjaan'] !== 'selesai'
-                    && ($record['status_pengerjaan'] !== 'menunggu_verifikasi' || $updated['verified_by'] === null)) {
+                if ($updated['status_pengerjaan'] === StatusPiket::SELESAI && $record['status_pengerjaan'] !== StatusPiket::SELESAI
+                    && ($record['status_pengerjaan'] !== StatusPiket::MENUNGGU_VERIFIKASI || $updated['verified_by'] === null)) {
                     throw new StorageConflictException('Jadwal hanya dapat diselesaikan setelah bukti disetujui.');
                 }
                 if (array_intersect_key($values, array_flip(['id_penghuni', 'id_tugas', 'tanggal_piket'])) !== []) {
@@ -464,10 +461,6 @@ class JsonStorageService
                 throw new InvalidArgumentException('Relasi jadwal dengan penghuni, tugas, atau pengelola tidak valid atau masih digunakan.');
             }
 
-            if (! in_array($jadwal['status_pengerjaan'], self::SCHEDULE_STATUSES, true)) {
-                throw new InvalidArgumentException('Status pengerjaan jadwal tidak valid.');
-            }
-
             $this->validateEvidence($jadwal, $pengelolaIds);
         }
     }
@@ -476,22 +469,20 @@ class JsonStorageService
     {
         $status = $jadwal['status_pengerjaan'];
         $metadata = array_replace(self::EMPTY_EVIDENCE, array_intersect_key($jadwal, self::EMPTY_EVIDENCE));
-        if ($metadata === self::EMPTY_EVIDENCE && in_array($status, [...self::WORK_STATUSES, 'selesai'], true)) {
-            return; // Jadwal selesai dari versi lama tetap dapat dibaca.
-        }
-
         $submitted = $jadwal['bukti_foto'] !== null && $jadwal['submitted_at'] !== null;
+        $reviewEmpty = $jadwal['verified_by'] === null && $jadwal['verified_at'] === null && $jadwal['catatan_verifikasi'] === null;
         $reviewed = isset($pengelolaIds[$jadwal['verified_by']]) && $jadwal['verified_at'] !== null;
+        // Validasi juga menjaga metadata lama agar foto dan status historis tetap dapat dibaca.
         $valid = match ($status) {
-            'menunggu_verifikasi' => $submitted && $jadwal['verified_by'] === null
-                && $jadwal['verified_at'] === null && $jadwal['catatan_verifikasi'] === null,
-            'selesai' => $submitted && $reviewed,
-            'ditolak' => $submitted && $reviewed && trim($jadwal['catatan_verifikasi'] ?? '') !== '',
+            StatusPiket::BELUM_DIKERJAKAN, 'sedang_dikerjakan' => $metadata === self::EMPTY_EVIDENCE,
+            StatusPiket::SELESAI => $metadata === self::EMPTY_EVIDENCE || ($submitted && ($reviewEmpty || $reviewed)),
+            StatusPiket::MENUNGGU_VERIFIKASI => $submitted && $reviewEmpty,
+            StatusPiket::DITOLAK => $submitted && $reviewed && trim($jadwal['catatan_verifikasi'] ?? '') !== '',
             default => false,
         };
 
         if (! $valid) {
-            throw new InvalidArgumentException('Data verifikasi bukti piket tidak valid.');
+            throw new InvalidArgumentException('Status atau data bukti piket tidak valid.');
         }
     }
 
@@ -509,13 +500,11 @@ class JsonStorageService
                 continue;
             }
 
-            if ($existing['id_tugas'] === $schedule['id_tugas'] && $existing['tanggal_piket'] === $schedule['tanggal_piket']) {
-                throw new StorageConflictException('Jadwal untuk penghuni, tugas, dan tanggal tersebut sudah ada.');
-            }
-
             $existingDate = DateTimeImmutable::createFromFormat('!Y-m-d', $existing['tanggal_piket'], $timezone);
             if ($existingDate !== false && $existingDate->format('o-W') === $week) {
-                throw new StorageConflictException('Penghuni sudah memiliki jadwal piket pada minggu tersebut (Senin–Minggu).');
+                throw new StorageConflictException($existing['id_tugas'] === $schedule['id_tugas']
+                    ? 'Jadwal untuk penghuni, tugas, dan periode tersebut sudah ada.'
+                    : 'Penghuni sudah memiliki jadwal piket pada minggu tersebut (Senin–Minggu).');
             }
         }
     }
