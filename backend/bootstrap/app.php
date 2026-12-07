@@ -22,6 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        if (env('PIKET_TRUST_PROXY', false)) {
+            // Vercel mengakhiri TLS sebelum request masuk ke container.
+            $middleware->trustProxies(
+                at: '*',
+                headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO,
+            );
+        }
+
         $middleware->alias([
             'piket.session' => AuthenticateSession::class,
             'piket.role' => RequireRole::class,

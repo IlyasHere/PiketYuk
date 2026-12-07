@@ -1,6 +1,6 @@
 # Persiapan Vercel dan Neon
 
-Panduan ini menyiapkan satu origin `*.vercel.app` untuk React dan Laravel. Konfigurasi memakai PHP community runtime `vercel-php@0.9.0` (PHP 8.5) dan PostgreSQL Neon. Runtime tersebut dikelola komunitas, sehingga hasil build dan alur HTTP harus diuji pada deployment Preview sebelum produksi. Jangan mengunggah `.env`, JSON aktif, foto, atau kata sandi ke GitHub.
+Panduan ini menyiapkan satu origin `piketyuk-hosting.vercel.app` untuk React dan Laravel. `Dockerfile.vercel` membangun React dan Laravel, lalu FrankenPHP dan Caddy melayani keduanya melalui Vercel Container Runtime. PostgreSQL Neon tetap menyimpan data aktif. Jangan mengunggah `.env`, JSON aktif, foto, atau kata sandi ke GitHub.
 
 ## Penyimpanan
 
@@ -8,7 +8,9 @@ Panduan ini menyiapkan satu origin `*.vercel.app` untuk React dan Laravel. Konfi
 
 Neon menyediakan koneksi **pooled** untuk aplikasi serverless dan koneksi **direct** untuk administrasi skema. Pada project ini, direct connection sudah berhasil pada pengujian pengguna sebelumnya; pooler pernah menghasilkan SQLSTATE 25P02. Gunakan direct connection untuk Preview awal dengan beban kecil. Jangan beralih ke pooler sebelum penyebab dan kompatibilitasnya teruji. Pantau batas koneksi Neon. Penguncian di aplikasi berupa `SELECT ... FOR UPDATE` di dalam transaksi; jangan menggantinya dengan session-level advisory lock pada pooler.
 
-## Menyiapkan Neon
+## Menyiapkan Neon (hanya untuk database baru)
+
+Jika database Neon project yang ada sudah berisi data, lewati seluruh langkah inisialisasi dan impor berikut. Pertahankan `APP_KEY` dan `DB_URL` lama melalui Vercel Environment Variables.
 
 1. Buat proyek dan database Neon di region terdekat dengan region fungsi Vercel. Simpan connection string secara privat.
 2. Gunakan koneksi **direct** pada komputer admin untuk menjalankan [init.sql](../backend/database/init.sql), misalnya `psql "$NEON_DIRECT_URL" -f backend/database/init.sql`. Skrip aman dijalankan ulang karena memakai `IF NOT EXISTS`, tetapi jangan menganggapnya sebagai migrasi perubahan skema berikutnya.
@@ -27,7 +29,7 @@ Setel pada Project Settings → Environment Variables untuk Preview atau Product
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` |
 | `APP_KEY` | Kunci Laravel `base64:...` yang tetap sama antar deployment; gunakan kunci lama jika mengimpor data aktif |
-| `APP_URL` | `https://NAMA-PROYEK.vercel.app` |
+| `APP_URL` | `https://piketyuk-hosting.vercel.app` untuk Production; URL Preview yang sesuai untuk pengujian Preview |
 | `APP_LOCALE` | `id` |
 | `PIKET_STORAGE_DRIVER` | `pgsql` |
 | `DB_CONNECTION` | `pgsql` |
@@ -41,22 +43,36 @@ Setel pada Project Settings → Environment Variables untuk Preview atau Product
 | `QUEUE_CONNECTION` | `sync` |
 | `QUEUE_FAILED_DRIVER` | `null` |
 | `LOG_CHANNEL` | `stderr` |
+| `VITE_API_URL` | `/api` (nilai publik, dipakai pada build frontend) |
 
 Frontend sudah memakai `/api` melalui `VITE_API_URL=/api`. Nilai ini bukan rahasia. `APP_KEY` dapat dibuat sekali di lingkungan aman dengan `php artisan key:generate --show`; jangan membuat kunci baru pada setiap deployment. Untuk data aktif yang sudah punya kode undangan, pertahankan kunci sebelumnya.
 
 ## Menyiapkan Vercel
 
 1. Buat repository GitHub **setelah** memeriksa `.gitignore`. Jangan commit `.env`, `backend/storage/app/data/`, `backend/storage/app/private/bukti-piket/`, `vendor/`, `node_modules/`, session, atau log. `composer.lock` dan `package-lock.json` tetap disertakan.
-2. Hubungkan repository ke Vercel dengan Root Directory pada root proyek. `vercel.json` memilih region fungsi `sin1` (Singapore) agar dekat dengan database Neon dan meminta maxDuration 60 detik (verifikasi dukungan runtime/plan pada Preview). Konfigurasi membangun `frontend/dist`, menempatkan fungsi PHP di `api/index.php`, meneruskan `/api/*` ke Laravel, dan menyediakan fallback SPA ke `index.html`.
+2. Gunakan project Vercel yang sudah ada dengan Root Directory pada root proyek dan Framework Preset **Container**. `Dockerfile.vercel` juga memprioritaskan preset Container. `vercel.json` memilih region `sin1` (Singapore). Hapus Build Command, Output Directory, atau Install Command lama yang tersimpan di Project Settings jika menimpa preset Container.
 3. Setel variabel lingkungan di atas. Gunakan domain produksi bawaan `*.vercel.app`; bila URL berubah, perbarui `APP_URL` lalu redeploy.
-4. Jalankan deployment **Preview** secara manual. Periksa `GET /api/health`, CSRF dan cookie HTTPS, login kedua role, CRUD, kalender mingguan, unggah 2 MB, foto privat, verifikasi, penolakan, pengiriman ulang, riwayat, dan logout. Ulangi setelah redeploy untuk memastikan data dan sesi bertahan.
+4. Jalankan deployment **Preview** secara manual, tanpa mengubah database atau menjalankan `init.sql`. Periksa `GET /api/health` (JSON), `/login` (HTML SPA), refresh `/jadwal`, dan `/assets/...` (asset statis). Lanjutkan dengan CSRF dan cookie HTTPS, login kedua role, CRUD, kalender mingguan, unggah 2 MB, foto privat, verifikasi, penolakan, pengiriman ulang, riwayat, dan logout. Ulangi setelah redeploy untuk memastikan data dan sesi bertahan.
 5. Promosikan ke Production hanya setelah seluruh skenario lulus. Jangan jalankan inisialisasi skema maupun impor pada setiap request fungsi.
 
-`vercel-php` bukan runtime resmi Vercel. Bila build community runtime tidak kompatibel dengan versi PHP atau pola monorepo ini, pertahankan Laravel dan pindahkan hanya backend ke host PHP persisten yang didukung; frontend React tetap dapat berada di Vercel dengan proxy `/api` ke backend tersebut. Keputusan ini memerlukan pengujian deployment Preview, bukan asumsi dari build lokal.
+Dengan Vercel CLI, jalankan `vercel link` dari root proyek dan pilih project `piketyuk-hosting` yang sudah ada; periksa nama project sebelum melanjutkan. Jika preset lama masih aktif, ubah melalui Project Settings atau `vercel project update --framework container --yes`. Setelah variabel Preview siap, jalankan `vercel deploy` untuk Preview. Periksa hasilnya, lalu jalankan `vercel deploy --prod` untuk Production setelah seluruh skenario lulus. Domain Production tetap `piketyuk-hosting.vercel.app` pada project yang sama.
+
+Container Runtime tersedia pada paket Hobby sebagai fungsi beta dengan kuota Functions dan Container Registry; paket berbayar tidak diperlukan untuk memulai pengujian Preview. Pantau kuota Hobby serta batas durasi dan koneksi database. Jangan melakukan upgrade otomatis.
+
+## Pengujian container lokal
+
+Jalankan dari root proyek setelah Docker Desktop aktif. Jangan gunakan database produksi untuk uji tulis. Siapkan environment uji lokal secara privat (misalnya `backend/.env`, yang tidak masuk build context) atau berikan variabel dengan `--env-file` di luar Git.
+
+```powershell
+docker build -f Dockerfile.vercel -t piketyuk-vercel:local .
+docker run --rm -p 8080:8080 --env-file .\backend\.env -e PORT=8080 -e PIKET_STORAGE_DRIVER=pgsql -e SESSION_DRIVER=database -e CACHE_STORE=database piketyuk-vercel:local
+```
+
+Di terminal lain, periksa `http://localhost:8080/api/health`, `http://localhost:8080/login`, refresh halaman React, dan URL asset dari HTML. Untuk pengujian cookie Secure/CSRF yang setara produksi, gunakan deployment Preview HTTPS; HTTP lokal tidak mengirim cookie Secure.
 
 ## Batas pengujian saat persiapan
 
-PHP 8.4.28 dengan `pdo_pgsql` tersedia melalui instalasi WinGet, walaupun perintah `php` pada PATH terminal yang diperiksa masih menunjuk ke PHP 8.3.9. Uji Laravel dengan path PHP 8.4 eksplisit berhasil: 51 tes dan 966 assertion. Pengujian persistensi setelah redeploy, cookie HTTPS, dan batas unggah pada runtime Vercel tetap harus dibuktikan di Preview. Untuk mempercepat pengembangan lokal saat Neon dipakai, jalankan backend melalui `scripts/start-backend-local.ps1`; skrip ini memakai sesi/cache file hanya pada proses lokal dan mengaktifkan OPcache, tanpa mengubah konfigurasi deployment.
+PHP 8.4 dengan `pdo_pgsql` tersedia melalui instalasi WinGet, walaupun perintah `php` pada PATH terminal yang diperiksa masih menunjuk ke PHP 8.3.9. Pada verifikasi migrasi ini, 51 tes Laravel lulus (966 assertion); dua tes `PostgresReadSnapshotTest` gagal karena `Mockery` tidak terpasang pada `backend/vendor` lokal. Dependency dan lockfile tidak diubah. Build image dan pengujian routing container belum dapat dijalankan karena Docker daemon tidak aktif. Persistensi setelah redeploy, cookie HTTPS, dan batas unggah pada runtime Vercel tetap harus dibuktikan di Preview. Untuk mempercepat pengembangan lokal saat Neon dipakai, jalankan backend melalui `scripts/start-backend-local.ps1`; skrip ini memakai sesi/cache file hanya pada proses lokal dan mengaktifkan OPcache, tanpa mengubah konfigurasi deployment.
 Skrip lokal juga mengaktifkan `PIKET_DB_PERSISTENT=true` agar proses server dapat memakai ulang koneksi PostgreSQL. Pada Vercel, biarkan variabel ini tidak disetel (nilai bawaan `false`).
 
 

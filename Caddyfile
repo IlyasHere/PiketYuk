@@ -1,0 +1,15 @@
+:{$PORT:80} {
+    encode zstd gzip
+
+    @api path /api /api/*
+    handle @api {
+        root * /app/backend/public
+        php_server
+    }
+
+    handle {
+        root * /app/frontend/dist
+        try_files {path} /index.html
+        file_server
+    }
+}

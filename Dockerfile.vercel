@@ -1,0 +1,31 @@
+FROM node:24-alpine AS frontend-build
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN VITE_API_URL=/api npm run build
+
+FROM dunglas/frankenphp:1-php8.4-alpine AS php-base
+WORKDIR /app/backend
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions pdo_pgsql pgsql mbstring curl fileinfo opcache
+
+FROM php-base AS backend-build
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+RUN apk add --no-cache unzip
+COPY backend/composer.json backend/composer.lock ./
+RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
+COPY backend/ ./
+RUN mkdir -p bootstrap/cache \
+    && composer dump-autoload --no-dev --optimize --no-interaction
+
+FROM php-base AS runtime
+COPY --from=backend-build /app/backend /app/backend
+COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY scripts/start-vercel-container.sh /usr/local/bin/start-vercel-container
+RUN chmod +x /usr/local/bin/start-vercel-container \
+    && printf 'upload_max_filesize=3M\npost_max_size=4M\nmemory_limit=256M\n' > "$PHP_INI_DIR/conf.d/piketyuk-upload.ini"
+ENV PORT=80 LARAVEL_STORAGE_PATH=/tmp/piketyuk/storage PIKET_TRUST_PROXY=1
+EXPOSE 80
+CMD ["start-vercel-container"]
