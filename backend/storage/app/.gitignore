@@ -1,0 +1,9 @@
+*
+!private/
+!public/
+!seeds/
+!/seeds/users.json
+!/seeds/penghuni.json
+!/seeds/tugas.json
+!/seeds/jadwal.json
+!.gitignore
