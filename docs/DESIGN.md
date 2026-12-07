@@ -4,10 +4,10 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 
 ## Fondasi Phase 5B
 
-- `DashboardLayout` memuat sidebar, navbar dengan tombol keluar, dan konten halaman. Mulai lebar 1024 px sidebar tampil tetap. Di bawahnya, tombol menu membuka panel yang dapat ditutup dengan Escape atau setelah memilih tautan. Surface menggunakan putih, border slate tipis, shadow ringan, dan aksen biru.
+- `DashboardLayout` memuat sidebar biru, navbar dengan tombol keluar, dan konten halaman. Mulai lebar 1024 px sidebar tampil tetap. Di bawahnya, tombol menu membuka panel yang dapat ditutup dengan Escape atau setelah memilih tautan. Konten memakai surface putih, border slate tipis, dan aksen biru.
 - Sidebar pengelola memuat Dashboard, Data Penghuni, Tugas Piket, dan Jadwal Piket. Sidebar penghuni memuat Dashboard, Tugas Piket, Jadwal Piket, dan Riwayat Piket.
-- `AuthLayout` menyediakan satu kartu untuk form login dan registrasi yang sudah tersambung ke sesi Phase 3A.
-- Komponen umum di `frontend/src/components/ui/` meliputi Button, Input, Card, Table, Badge, dan Modal. Tabel dapat digulir secara horizontal pada layar sempit. Status tetap ditampilkan sebagai teks dan badge berwarna yang konsisten.
+- `AuthLayout` memakai panel identitas biru dan panel formulir pada desktop. Pada layar kecil, formulir menjadi satu kartu dengan identitas di bagian atas.
+- Komponen umum di `frontend/src/components/ui/` meliputi Button, Input, Card, Table, Badge, dan Modal. Tabel tampil sebagai kartu berlabel pada layar sempit. Pada layar lebih besar, tabel yang melebar menampilkan penggeser horizontal di bawahnya. Status tetap ditampilkan sebagai teks dan badge berwarna yang konsisten.
 
 ## Design system Phase 5B
 
@@ -15,7 +15,7 @@ Antarmuka dirancang modern, bersih, minimalis, responsif, dan berbahasa Indonesi
 - **Tipografi:** Inter sebagai font utama dengan fallback system sans-serif; heading halaman 24–28 px, heading section 18–20 px, body 14–16 px, caption 12 px.
 - **Komponen:** radius 8–12 px untuk kontrol dan 12–16 px untuk kartu/modal, border slate tipis, shadow ringan, tombol tinggi minimum 44 px, dan focus ring primary yang terlihat.
 - **Status piket:** Belum dikerjakan `#F1F5F9/#475569`, Menunggu verifikasi `#FEF3C7/#92400E`, Ditolak `#FEE2E2/#B91C1C`, Selesai `#D1FAE5/#047857`. Label status tidak berubah.
-- **Responsif:** sidebar desktop mulai 1024 px, menu modal pada mobile, tabel overflow horizontal, kartu dan modal dibatasi viewport, serta layout memakai grid/flex yang dapat menyusut sampai 320 px.
+- **Responsif:** sidebar desktop mulai 1024 px, menu modal pada mobile, tabel berubah menjadi kartu berlabel hingga 640 px, kartu dan modal dibatasi viewport, serta layout memakai grid/flex yang dapat menyusut sampai 320 px.
 
 Perubahan Phase 5B hanya menyentuh presentasi pada `frontend/src/index.css`, komponen UI/common, layout, dan halaman. API, routing, context, service, utilitas, validasi, dan perilaku fitur dipertahankan.
 

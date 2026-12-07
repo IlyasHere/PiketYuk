@@ -8,8 +8,12 @@ export default function DashboardPage() {
   const { user } = useAuth()
 
   return (
-    <section className="space-y-5">
-      <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">Ringkasan minggu ini</h2>
+    <section className="space-y-6">
+      <div className="dashboard-hero">
+        <p className="text-xs font-bold tracking-[0.18em] uppercase">IKHTISAR PIKET</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Ringkasan minggu ini</h2>
+        <p className="mt-2 max-w-xl text-sm sm:text-base">Lihat perkembangan piket dan informasi penting dalam satu tampilan.</p>
+      </div>
       <ApiPreview load={getDashboard} cacheKey="dashboard">
         {(data) => user.role === 'pengelola'
           ? <DashboardPengelola data={data} />

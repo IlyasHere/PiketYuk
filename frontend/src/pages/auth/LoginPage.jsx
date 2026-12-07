@@ -14,7 +14,7 @@ export default function LoginPage() {
 
   return (
     <section className="space-y-4">
-      <div className="space-y-1"><p className="text-sm font-semibold text-brand-600">Selamat datang kembali</p><h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">Masuk PiketYuk</h1></div>
+      <div className="space-y-1"><p className="text-sm font-semibold text-brand-600">Selamat datang kembali</p><h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">Masuk PiketYuk</h1></div>
       {location.state?.registered && <p className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">Registrasi berhasil. Silakan masuk.</p>}
       <form className="space-y-4" noValidate aria-busy={pending} onSubmit={submit} onChange={edit}>
         <Input label="Email" name="email" type="email" autoComplete="username" error={fields.email} required />

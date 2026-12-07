@@ -17,7 +17,7 @@ export default function RegisterPage() {
 
   return (
     <section className="space-y-4">
-      <div className="space-y-1"><p className="text-sm font-semibold text-brand-600">Bergabung dengan PiketYuk</p><h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[28px]">Registrasi penghuni</h1></div>
+      <div className="space-y-1"><p className="text-sm font-semibold text-brand-600">Bergabung dengan PiketYuk</p><h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">Registrasi penghuni</h1></div>
       <p className="text-sm text-slate-600">Gunakan kode registrasi dari pengelola kos.</p>
       <form className="space-y-4" noValidate aria-busy={pending} onSubmit={submit} onChange={edit}>
         <Input label="Kode registrasi" name="kode_registrasi" placeholder="PY8K2X" autoCapitalize="characters" spellCheck={false} error={fields.kode_registrasi} required />

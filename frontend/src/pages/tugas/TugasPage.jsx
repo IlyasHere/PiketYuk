@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import ApiPreview from '../../components/common/ApiPreview.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -13,7 +13,7 @@ const taskColumns = [
   {
     key: 'nama_tugas',
     label: 'Nama tugas',
-    render: (task) => <p className="w-40 max-w-full wrap-anywhere font-semibold text-slate-900">{task.nama_tugas}</p>,
+    render: (task) => <p className="w-40 max-w-full wrap-anywhere font-medium text-slate-900">{task.nama_tugas}</p>,
   },
   {
     key: 'deskripsi_tugas',
@@ -23,7 +23,7 @@ const taskColumns = [
   {
     key: 'lokasi_tugas',
     label: 'Lokasi',
-    render: (task) => <p className="w-32 max-w-full wrap-anywhere">{task.lokasi_tugas}</p>,
+    render: (task) => <span className="inline-flex max-w-48 wrap-anywhere rounded-lg bg-brand-50 px-3 py-1.5 text-sm text-brand-700">{task.lokasi_tugas}</span>,
   },
 ]
 
@@ -68,6 +68,13 @@ export default function TugasPage() {
 
   return (
     <Card className="space-y-5">
+      <div className="flex items-center gap-3 border-b border-slate-200 pb-5">
+        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><ClipboardList size={21} aria-hidden="true" /></span>
+        <div>
+          <h2 className="text-xl font-medium tracking-tight text-slate-900">Daftar tugas piket</h2>
+          <p className="mt-0.5 text-sm text-slate-500">Tugas dan lokasi yang perlu diketahui penghuni.</p>
+        </div>
+      </div>
       {canManage && (
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 pb-5">
           <div className="w-full max-w-sm flex-1 basis-52">

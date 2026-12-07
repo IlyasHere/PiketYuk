@@ -18,17 +18,17 @@ export default function DashboardPenghuni({ data }) {
   ]
 
   return (
-    <>
+    <div className="space-y-8 sm:space-y-10">
       <p className="w-fit rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-700">{formatPeriode(data.periode.mulai)} WIB</p>
-      <dl className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
+      <dl className="dashboard-metrics grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 xl:gap-6">
         {statistics.map(([label, value]) => (
           <Card key={label} className="border-t-4 border-t-brand-600">
             <dt className="text-sm font-medium text-slate-600">{label}</dt>
-            <dd className="mt-2 text-3xl font-bold tracking-tight tabular-nums text-slate-900">{value}</dd>
+            <dd className="mt-2 text-3xl font-semibold tracking-tight tabular-nums text-slate-900">{value}</dd>
           </Card>
         ))}
       </dl>
-      <nav aria-label="Akses cepat penghuni" className="flex flex-wrap gap-3">
+      <nav aria-label="Akses cepat penghuni" className="flex flex-wrap gap-4">
         {links.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
@@ -43,6 +43,6 @@ export default function DashboardPenghuni({ data }) {
         <h3 id="jadwal-minggu-ini" className="text-lg font-semibold tracking-tight">Jadwal minggu ini</h3>
         <JadwalPribadiList schedules={data.jadwal_pribadi_minggu_ini} emptyMessage="Anda belum memiliki jadwal piket minggu ini." />
       </section>
-    </>
+    </div>
   )
 }
