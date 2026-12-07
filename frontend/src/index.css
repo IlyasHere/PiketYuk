@@ -59,6 +59,8 @@ button, a, input, select, textarea { transition: border-color 180ms ease, backgr
 .auth-showcase-content .auth-sweep-heading { margin: 0; }
 .auth-sweep-heading span { display: inline-block; animation: sweep-text 7s ease-in-out infinite; }
 .auth-sweep-mascot { position: absolute; z-index: 1; bottom: 3rem; left: 0; width: clamp(7rem, 12vw, 10rem); height: auto; max-width: none; transform: translateX(-85%); animation: sweep-mascot 7s ease-in-out infinite; pointer-events: none; user-select: none; }
+.auth-sweep:not(.is-ready) .auth-sweep-heading span, .auth-sweep:not(.is-ready) .auth-sweep-mascot { animation-play-state: paused; }
+.auth-sweep:not(.is-ready) .auth-sweep-mascot { opacity: 0; }
 @keyframes sweep-text {
   0%, 10%, 90%, 100% { clip-path: inset(0 0 0 0); }
   48%, 52% { clip-path: inset(0 0 0 100%); }
