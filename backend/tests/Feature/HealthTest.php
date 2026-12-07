@@ -8,6 +8,12 @@ class HealthTest extends TestCase
 {
     public function test_backend_returns_health_status(): void
     {
+        config([
+            'session.driver' => 'database',
+            'cache.default' => 'database',
+            'database.connections.pgsql.host' => 'invalid.local',
+        ]);
+
         $this->getJson('/api/health')
             ->assertOk()
             ->assertJsonPath('data.status', 'ok');

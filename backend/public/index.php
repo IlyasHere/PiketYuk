@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Contracts\Http\Kernel;
 
 define('LARAVEL_START', microtime(true));
 
@@ -17,4 +18,22 @@ require __DIR__.'/../vendor/autoload.php';
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
-$app->handleRequest(Request::capture());
+$request = Request::capture();
+$kernel = $app->make(Kernel::class);
+$response = $kernel->handle($request);
+try {
+    $response->send();
+} catch (Throwable $exception) {
+    if (! headers_sent()) {
+        throw $exception;
+    }
+
+    report($exception);
+}
+
+try {
+    $kernel->terminate($request, $response);
+} catch (Throwable $exception) {
+    // Respons sudah dikirim; exception terminasi hanya boleh dicatat.
+    report($exception);
+}

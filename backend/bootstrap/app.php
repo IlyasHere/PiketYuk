@@ -3,6 +3,7 @@
 use App\Exceptions\StorageConflictException;
 use App\Http\Middleware\AuthenticateSession;
 use App\Http\Middleware\RequireRole;
+use App\Support\SafeExceptionReporter;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,13 +17,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         then: function (): void {
+            Route::get('api/health', fn () => response()->json([
+                'message' => 'Backend PiketYuk berjalan.',
+                'data' => ['status' => 'ok'],
+            ])->header('Cache-Control', 'no-store'));
+
             Route::middleware('web')
                 ->prefix('api')
                 ->group(__DIR__.'/../routes/api.php');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        if (env('PIKET_TRUST_PROXY', false)) {
+        if (env('PIKET_CONTAINER_RUNTIME', false)) {
             // Vercel mengakhiri TLS sebelum request masuk ke container.
             $middleware->trustProxies(
                 at: '*',
@@ -37,6 +43,16 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontReport([StorageConflictException::class, LockTimeoutException::class]);
+
+        $exceptions->report(function (Throwable $exception): ?bool {
+            if (! env('PIKET_CONTAINER_RUNTIME', false)) {
+                return null;
+            }
+
+            SafeExceptionReporter::write($exception);
+
+            return false;
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api', 'api/*') || $request->expectsJson(),

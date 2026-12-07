@@ -8,7 +8,8 @@ RUN VITE_API_URL=/api npm run build
 FROM dunglas/frankenphp:1-php8.4-alpine AS php-base
 WORKDIR /app/backend
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && install-php-extensions pdo_pgsql pgsql mbstring curl fileinfo opcache
+    && install-php-extensions pdo_pgsql pgsql mbstring curl fileinfo opcache \
+    && php -r 'foreach (["pdo_pgsql", "pgsql", "mbstring", "openssl", "fileinfo", "curl"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "PHP extension missing: {$extension}\n"); exit(1); } }'
 
 FROM php-base AS backend-build
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -26,6 +27,6 @@ COPY Caddyfile /etc/caddy/Caddyfile
 COPY scripts/start-vercel-container.sh /usr/local/bin/start-vercel-container
 RUN chmod +x /usr/local/bin/start-vercel-container \
     && printf 'upload_max_filesize=3M\npost_max_size=4M\nmemory_limit=256M\n' > "$PHP_INI_DIR/conf.d/piketyuk-upload.ini"
-ENV PORT=80 LARAVEL_STORAGE_PATH=/tmp/piketyuk/storage PIKET_TRUST_PROXY=1
+ENV PORT=80 LARAVEL_STORAGE_PATH=/tmp/piketyuk/storage PIKET_CONTAINER_RUNTIME=1
 EXPOSE 80
 CMD ["start-vercel-container"]

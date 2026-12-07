@@ -10,11 +10,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::pattern('id', '[0-9]+');
 
-Route::get('/health', fn () => response()->json([
-    'message' => 'Backend PiketYuk berjalan.',
-    'data' => ['status' => 'ok'],
-])->header('Cache-Control', 'no-store'));
-
 Route::get('/csrf-token', [AuthController::class, 'csrfToken']);
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:piket-register');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:piket-login');
