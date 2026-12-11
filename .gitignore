@@ -1,0 +1,42 @@
+# Environment dan kredensial
+.env
+.env.*
+!.env.example
+/auth.json
+**/auth.json
+.aws/
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Dependency dan hasil build
+/backend/vendor/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/.vite/
+/frontend/coverage/
+/backend/public/build/
+/backend/public/hot
+/backend/public/storage
+/backend/coverage/
+/backend/.phpunit.cache/
+/backend/.phpunit.result.cache
+
+# File runtime Laravel dan log
+/backend/storage/app/data/
+/backend/storage/app/private/bukti-piket/
+/backend/storage/framework/**
+/backend/storage/logs/*
+/backend/bootstrap/cache/*
+!/backend/storage/framework/**/
+!/backend/storage/framework/**/.gitignore
+!/backend/storage/logs/.gitignore
+!/backend/bootstrap/cache/.gitignore
+*.log
+
+.DS_Store

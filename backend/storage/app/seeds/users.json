@@ -1,0 +1,25 @@
+{
+    "next_id": 3,
+    "records": [
+        {
+            "id_user": 1,
+            "id_penghuni": null,
+            "nama": "Pengelola Contoh",
+            "email": "pengelola@example.test",
+            "password": "$2y$12$0UGr\/LdUYc5BQGbVC1exkemKmUOC9XVhnzeCI9OyyCGOF9eCgmJGy",
+            "role": "pengelola",
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        },
+        {
+            "id_user": 2,
+            "id_penghuni": 1,
+            "nama": "Rani Contoh",
+            "email": "rani@example.test",
+            "password": "$2y$12$5COutoIOA1M8sJTYD3uuUO3e99WqP4SndQvdjcHWTGbE49GooayuS",
+            "role": "penghuni",
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        }
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "next_id": 3,
+    "records": [
+        {
+            "id_tugas": 1,
+            "nama_tugas": "Sapu lorong",
+            "deskripsi_tugas": "Sapu lorong kos hingga bersih.",
+            "lokasi_tugas": "Lorong lantai satu",
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        },
+        {
+            "id_tugas": 2,
+            "nama_tugas": "Bersihkan dapur",
+            "deskripsi_tugas": "Lap meja dan bersihkan wastafel.",
+            "lokasi_tugas": "Dapur bersama",
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        }
+    ]
+}

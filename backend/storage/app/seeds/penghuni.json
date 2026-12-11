@@ -1,0 +1,21 @@
+{
+    "next_id": 3,
+    "records": [
+        {
+            "id_penghuni": 1,
+            "nama_penghuni": "Rani Contoh",
+            "nomor_kamar": "01",
+            "nomor_telepon": "080000000001",
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        },
+        {
+            "id_penghuni": 2,
+            "nama_penghuni": "Dimas Contoh",
+            "nomor_kamar": "02",
+            "nomor_telepon": "080000000002",
+            "created_at": "2026-11-24T08:00:00Z",
+            "updated_at": "2026-11-24T08:00:00Z"
+        }
+    ]
+}

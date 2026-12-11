@@ -1,0 +1,66 @@
+<?php
+
+use App\Exceptions\StorageConflictException;
+use App\Http\Middleware\AuthenticateSession;
+use App\Http\Middleware\RequireRole;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        then: function (): void {
+            Route::middleware('web')
+                ->prefix('api')
+                ->group(__DIR__.'/../routes/api.php');
+        },
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'piket.session' => AuthenticateSession::class,
+            'piket.role' => RequireRole::class,
+        ]);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontReport(StorageConflictException::class);
+
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request): bool => $request->is('api', 'api/*') || $request->expectsJson(),
+        );
+
+        $exceptions->render(function (StorageConflictException $exception, Request $request) {
+            if ($request->is('api', 'api/*')) {
+                return response()->json(['message' => $exception->getMessage()], 409);
+            }
+        });
+
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+            if (! $request->is('api', 'api/*')) {
+                return $response;
+            }
+
+            $status = $response->getStatusCode();
+            $message = match (true) {
+                $status >= 500 => 'Terjadi kesalahan pada server.',
+                $status === 419 => 'Token CSRF tidak valid atau telah kedaluwarsa.',
+                $status === 404 => 'Data atau endpoint tidak ditemukan.',
+                $status === 405 => 'Metode HTTP tidak didukung.',
+                $exception instanceof HttpExceptionInterface => $exception->getMessage(),
+                default => null,
+            };
+
+            if ($message !== null) {
+                $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+                $response = response()->json(['message' => $message], $status, $headers);
+            }
+
+            $response->headers->set('Cache-Control', 'no-store');
+
+            return $response;
+        });
+    })->create();
